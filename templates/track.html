@@ -3,6 +3,7 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -12,31 +13,241 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .app-navbar {
+            min-height: 76px;
+            padding: 10px 6.5%;
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5eaf2;
+            position: relative;
+            z-index: 100;
+        }
+
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none !important;
+            flex-shrink: 0;
+        }
+
+        .app-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1760ed, #078b9e);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            box-shadow: 0 5px 12px rgba(23, 96, 237, 0.18);
+        }
+
+        .app-brand-name {
+            color: #17243b;
+            font-size: 21px;
+            font-weight: 750;
+            line-height: 1.2;
+        }
+
+        .app-brand-name span {
+            color: #1760ed;
+        }
+
+        .app-brand-tagline {
+            color: #758198;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .app-nav {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .app-nav a {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 13px;
+            border-radius: 9px;
+            color: #59677e !important;
+            text-decoration: none !important;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .app-nav a:hover,
+        .app-nav a.active {
+            background: #edf4ff;
+            color: #1760ed !important;
+        }
+
+        .app-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex-shrink: 0;
+        }
+
+        .app-profile {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .app-profile-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: #eaf1ff;
+            color: #1760ed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .app-profile-name {
+            color: #17243b;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .app-profile-role {
+            color: #8290a5;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .app-logout {
+            padding: 10px 16px !important;
+            border: 1px solid #d7e1f0;
+            border-radius: 9px;
+            color: #43516a !important;
+            text-decoration: none !important;
+            font-size: 13px;
+            font-weight: 650;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .app-logout:hover {
+            background: #fff1f1;
+            border-color: #f0caca;
+            color: #c43d3d !important;
+        }
+
+        @media (max-width: 1050px) {
+            .app-navbar {
+                padding: 12px 3%;
+                flex-wrap: wrap;
+            }
+
+            .app-nav {
+                order: 3;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app-navbar {
+                gap: 12px;
+            }
+
+            .app-nav {
+                justify-content: flex-start;
+            }
+
+            .app-nav a {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .app-profile-name,
+            .app-profile-role {
+                display: none;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
 
-<header class="navbar">
+<!-- NAVIGATION BAR -->
 
-    <div class="logo-area">
+<header class="app-navbar">
 
-        <div class="logo-icon">
-            JS
-        </div>
+    <a href="{{ url_for('home') }}" class="app-brand">
+
+        <div class="app-logo">JS</div>
 
         <div>
-            <h2>JanSeva AI</h2>
-            <span>Smart Grievance Management</span>
+            <div class="app-brand-name">
+                JanSeva <span>AI</span>
+            </div>
+            <div class="app-brand-tagline">
+                Smart Grievance Management
+            </div>
         </div>
+
+    </a>
+
+    <nav class="app-nav">
+
+        <a href="{{ url_for('home') }}">Home</a>
+
+        <a href="{{ url_for('citizen_dashboard') }}">Dashboard</a>
+
+        <a href="{{ url_for('lodge') }}">Lodge Grievance</a>
+
+        <a href="{{ url_for('my_grievances') }}">My Grievances</a>
+
+        <a href="{{ url_for('track') }}" class="active">
+            Track Grievance
+        </a>
+
+    </nav>
+
+    <div class="app-nav-right">
+
+        <div class="app-profile">
+
+            <div class="app-profile-icon">♙</div>
+
+            <div>
+                <div class="app-profile-name">
+                    {{ session.get('full_name') or 'Citizen' }}
+                </div>
+                <div class="app-profile-role">Citizen Account</div>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="app-logout">
+            Logout
+        </a>
 
     </div>
 
-    <nav>
-        <a href="/">Home</a>
-        <a href="/lodge">Lodge Complaint</a>
-    </nav>
-
 </header>
+
+
+<!-- TRACK SECTION -->
 
 <section class="track-page">
 
@@ -57,7 +268,10 @@
 
         </div>
 
-        <form action="/track"
+
+        <!-- TRACK FORM -->
+
+        <form action="{{ url_for('track') }}"
               method="POST"
               class="track-form">
 
@@ -72,6 +286,7 @@
                     id="grievance_id"
                     name="grievance_id"
                     placeholder="Example: GRV-A1B2C3D4"
+                    value="{{ grievance['grievance_id'] if grievance else request.form.get('grievance_id', '') }}"
                     required
                 >
 
@@ -83,6 +298,9 @@
 
         </form>
 
+
+        <!-- ERROR MESSAGE -->
+
         {% if error %}
 
         <div class="track-error">
@@ -91,19 +309,26 @@
 
         {% endif %}
 
+
+        <!-- GRIEVANCE RESULT -->
+
         {% if grievance %}
 
         <div class="grievance-result">
 
             <div class="result-heading">
 
-                <span>
-                    GRIEVANCE INFORMATION
-                </span>
+                <span>GRIEVANCE INFORMATION</span>
 
                 <h2>Complaint Details</h2>
 
+                <p>
+                    Your complaint has been analysed by
+                    JanSeva AI.
+                </p>
+
             </div>
+
 
             <div class="result-row">
 
@@ -115,15 +340,17 @@
 
             </div>
 
+
             <div class="result-row">
 
-                <span>Category</span>
+                <span>AI-Predicted Category</span>
 
                 <strong>
                     {{ grievance["category"] }}
                 </strong>
 
             </div>
+
 
             <div class="result-row description-row">
 
@@ -135,15 +362,19 @@
 
             </div>
 
+
             <div class="result-row">
 
                 <span>Location</span>
 
                 <strong>
-                    {{ grievance["location"] }}
+                    {{ grievance["location"] or "Not provided" }}
                 </strong>
 
             </div>
+
+
+            <!-- UPLOADED IMAGE -->
 
             {% if grievance["image_filename"] %}
 
@@ -152,6 +383,7 @@
                 <span>Uploaded Image</span>
 
                 <div>
+
                     <img
                         src="{{ url_for(
                             'uploaded_file',
@@ -165,15 +397,19 @@
                                object-fit: contain;
                                border-radius: 8px;"
                     >
+
                 </div>
 
             </div>
 
             {% endif %}
 
+
+            <!-- STATUS -->
+
             <div class="result-row">
 
-                <span>Status</span>
+                <span>Current Status</span>
 
                 <strong class="status-badge">
                     {{ grievance["status"] }}
@@ -181,15 +417,21 @@
 
             </div>
 
+
+            <!-- SEVERITY -->
+
             <div class="result-row">
 
-                <span>Severity</span>
+                <span>AI-Estimated Severity</span>
 
                 <strong>
                     {{ grievance["severity"] }}
                 </strong>
 
             </div>
+
+
+            <!-- DEPARTMENT -->
 
             <div class="result-row">
 
@@ -200,14 +442,19 @@
                 </strong>
 
             </div>
-            {% if grievance["image_filename"] and grievance["potholes_detected"] > 0 %}
+
+
+            <!-- YOLO POTHOLE DETECTION -->
+
+            {% if grievance["image_filename"] %}
 
             <div class="result-row">
 
                 <span>AI Pothole Detection</span>
 
                 <strong>
-                    {{ grievance["potholes_detected"] }} pothole(s) detected
+                    {{ grievance["potholes_detected"] or 0 }}
+                    pothole(s) detected
                 </strong>
 
             </div>
@@ -217,20 +464,44 @@
                 <span>Detection Confidence</span>
 
                 <strong>
-                    {{ "%.2f"|format(grievance["detection_confidence"] * 100) }}%
+                    {{ "%.2f"|format(
+                        (grievance["detection_confidence"] or 0) * 100
+                    ) }}%
                 </strong>
 
             </div>
 
-        {% endif %}
+            {% endif %}
 
         </div>
 
         {% endif %}
 
+
+        <!-- NAVIGATION ACTIONS -->
+
+        <div class="track-navigation">
+
+            <a href="{{ url_for('citizen_dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('my_grievances') }}">
+                My Grievances
+            </a>
+
+            <a href="{{ url_for('lodge') }}">
+                Lodge Another Grievance
+            </a>
+
+        </div>
+
     </div>
 
 </section>
+
+
+<!-- FOOTER -->
 
 <footer class="footer">
 

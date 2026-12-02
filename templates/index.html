@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -22,11 +23,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
+
+    <!-- Navbar width adjustment: align brand with the main page content -->
+    <style>
+        .nav-container {
+            width: min(1180px, calc(100% - 48px));
+            max-width: 1180px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                width: calc(100% - 32px);
+            }
+        }
+    </style>
+
 </head>
 
-
 <body>
-
 
 <!-- =====================================================
      NAVBAR
@@ -36,56 +52,120 @@
 
     <div class="nav-container">
 
-        <a href="/" class="brand">
+        <a href="{{ url_for('home') }}" class="brand">
 
-            <div class="brand-mark">
-                JS
-            </div>
+            <div class="brand-mark">JS</div>
 
             <div class="brand-text">
-
                 <strong>JanSeva</strong>
-
                 <span>AI</span>
-
             </div>
 
         </a>
 
-
         <nav class="nav-menu">
 
-            <a href="/" class="active">
+            <a href="{{ url_for('home') }}" class="active">
                 Home
             </a>
 
-            <a href="#services">
+            <a href="{{ url_for('home') }}#services">
                 Services
             </a>
 
-            <a href="#how-it-works">
+            <a href="{{ url_for('home') }}#how-it-works">
                 How It Works
             </a>
 
-            <a href="#track">
+            <a href="{% if user %}{{ url_for('track') }}{% else %}{{ url_for('home') }}#track{% endif %}">
                 Track Complaint
             </a>
 
         </nav>
 
+        <div class="nav-actions">
 
-        <a href="/lodge" class="nav-button">
+            {% if user %}
 
-            Lodge Complaint
+                {% if user.role == "admin" %}
 
-            <span>→</span>
+                    <a href="{{ url_for('admin_dashboard') }}"
+                       class="nav-login">
+                        Admin Dashboard
+                    </a>
 
-        </a>
+                {% else %}
+
+                    <a href="{{ url_for('citizen_dashboard') }}"
+                       class="nav-login">
+                        Dashboard
+                    </a>
+
+                {% endif %}
+
+                <div class="profile-pill">
+
+                    <div class="profile-avatar">
+
+                        <svg viewBox="0 0 24 24"
+                             width="20"
+                             height="20"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <circle cx="12" cy="8" r="4"></circle>
+
+                            <path d="M5 21a7 7 0 0 1 14 0"></path>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="profile-user-info">
+
+                        <strong>{{ user.full_name }}</strong>
+
+                        <span>
+                            {{ "Administrator" if user.role == "admin" else "Citizen Account" }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <a href="{{ url_for('logout') }}"
+                   class="nav-login">
+                    Logout
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}"
+                   class="nav-login">
+                    Login
+                </a>
+
+                <a href="{{ url_for('register') }}"
+                   class="nav-register">
+                    Register
+                </a>
+
+                <a href="{{ url_for('login') }}"
+                   class="nav-button">
+                    Lodge Complaint
+                    <span>→</span>
+                </a>
+
+            {% endif %}
+
+        </div>
 
     </div>
 
 </header>
-
 
 
 <!-- =====================================================
@@ -95,7 +175,6 @@
 <section class="hero-section">
 
     <div class="hero-container">
-
 
         <!-- LEFT -->
 
@@ -109,38 +188,26 @@
 
             </div>
 
-
             <h1>
-
                 Making Your City
-
                 <span>Better, Together.</span>
-
             </h1>
 
-
             <p class="hero-description">
-
                 Report civic problems, track your complaints,
                 and help authorities create cleaner, safer
                 and better communities.
-
             </p>
-
 
             <div class="hero-actions">
 
-                <a href="/lodge"
-                   class="primary-button">
-
+                <a href="{{ url_for('lodge') if user else url_for('login') }}"
+                    class="primary-button">
                     Lodge a Complaint
-
                     <span>→</span>
-
                 </a>
 
-
-                <a href="#how-it-works"
+                <a href="{{ url_for('home') }}#how-it-works"
                    class="text-button">
 
                     See How It Works
@@ -150,7 +217,6 @@
                 </a>
 
             </div>
-
 
             <div class="hero-trust">
 
@@ -162,9 +228,7 @@
 
                 </div>
 
-
                 <div class="trust-line"></div>
-
 
                 <div class="trust-item">
 
@@ -174,15 +238,13 @@
 
                 </div>
 
-
                 <div class="trust-line"></div>
-
 
                 <div class="trust-item">
 
-                    <strong>100%</strong>
+                    <strong>GPS</strong>
 
-                    <span>Trackable</span>
+                    <span>Location Support</span>
 
                 </div>
 
@@ -191,17 +253,13 @@
         </div>
 
 
-
         <!-- RIGHT VISUAL -->
 
         <div class="hero-visual">
 
-
             <div class="visual-glow"></div>
 
-
             <div class="city-card">
-
 
                 <div class="city-top">
 
@@ -217,31 +275,26 @@
 
                     </div>
 
-
                     <div class="live-status">
 
                         <span></span>
 
-                        LIVE
+                        PREVIEW
 
                     </div>
 
                 </div>
 
 
-
                 <!-- CITY ILLUSTRATION -->
 
                 <div class="city-scene">
 
-
                     <div class="sun"></div>
-
 
                     <div class="cloud cloud-one"></div>
 
                     <div class="cloud cloud-two"></div>
-
 
                     <div class="building building-one">
                         <i></i>
@@ -249,7 +302,6 @@
                         <i></i>
                         <i></i>
                     </div>
-
 
                     <div class="building building-two">
                         <i></i>
@@ -259,37 +311,28 @@
                         <i></i>
                     </div>
 
-
                     <div class="building building-three">
                         <i></i>
                         <i></i>
                         <i></i>
                     </div>
 
-
                     <div class="road">
-
                         <div class="road-line"></div>
-
                     </div>
-
 
                     <div class="tree tree-one"></div>
 
                     <div class="tree tree-two"></div>
 
-
                     <div class="car"></div>
-
 
                 </div>
 
 
-
-                <!-- DASHBOARD STATS -->
+                <!-- PLATFORM FEATURES -->
 
                 <div class="dashboard-stats">
-
 
                     <div class="dashboard-stat">
 
@@ -298,15 +341,11 @@
                         </div>
 
                         <div>
-
-                            <strong>1,248</strong>
-
-                            <span>Resolved</span>
-
+                            <strong>Unique ID</strong>
+                            <span>Grievance Tracking</span>
                         </div>
 
                     </div>
-
 
                     <div class="dashboard-stat">
 
@@ -315,15 +354,11 @@
                         </div>
 
                         <div>
-
-                            <strong>186</strong>
-
-                            <span>In Progress</span>
-
+                            <strong>AI Analysis</strong>
+                            <span>Severity Detection</span>
                         </div>
 
                     </div>
-
 
                     <div class="dashboard-stat">
 
@@ -332,52 +367,28 @@
                         </div>
 
                         <div>
-
-                            <strong>94%</strong>
-
-                            <span>AI Accuracy</span>
-
+                            <strong>Smart Routing</strong>
+                            <span>Department Assignment</span>
                         </div>
 
                     </div>
 
-
                 </div>
-
 
             </div>
 
 
             <!-- FLOATING CARD -->
 
-            <div class="floating-card">
 
-                <div class="floating-icon">
-                    ✓
-                </div>
-
-                <div>
-
-                    <strong>
-                        Complaint Tracked
-                    </strong>
-
-                    <span>
-                        GRV-82A4F91C
-                    </span>
-
-                </div>
 
             </div>
 
-
         </div>
-
 
     </div>
 
 </section>
-
 
 
 <!-- =====================================================
@@ -388,7 +399,6 @@
          id="services">
 
     <div class="section-container">
-
 
         <div class="section-heading">
 
@@ -408,9 +418,7 @@
         </div>
 
 
-
         <div class="service-grid">
-
 
             <div class="service-card">
 
@@ -432,12 +440,11 @@
                     road conditions.
                 </p>
 
-                <a href="/lodge">
+                <a href="{{ url_for('lodge') if user else url_for('login') }}">
                     Report Issue →
                 </a>
 
             </div>
-
 
 
             <div class="service-card featured">
@@ -460,12 +467,11 @@
                     water infrastructure.
                 </p>
 
-                <a href="/lodge">
+                <a href="{{ url_for('lodge') if user else url_for('login') }}">
                     Report Issue →
                 </a>
 
             </div>
-
 
 
             <div class="service-card">
@@ -488,19 +494,17 @@
                     sanitation problems.
                 </p>
 
-                <a href="/lodge">
+                <a href="{{ url_for('lodge') if user else url_for('login') }}">
                     Report Issue →
                 </a>
 
             </div>
-
 
         </div>
 
     </div>
 
 </section>
-
 
 
 <!-- =====================================================
@@ -511,7 +515,6 @@
          id="how-it-works">
 
     <div class="section-container">
-
 
         <div class="section-heading">
 
@@ -531,9 +534,7 @@
         </div>
 
 
-
         <div class="process-grid">
-
 
             <div class="process-card">
 
@@ -584,7 +585,7 @@
                 </h3>
 
                 <p>
-                    The grievance can be directed
+                    The grievance is routed
                     towards the appropriate
                     civic department.
                 </p>
@@ -610,13 +611,11 @@
 
             </div>
 
-
         </div>
 
     </div>
 
 </section>
-
 
 
 <!-- =====================================================
@@ -627,7 +626,6 @@
          id="track">
 
     <div class="track-container">
-
 
         <div class="track-left">
 
@@ -673,7 +671,7 @@
             </div>
 
 
-            <form action="/track"
+            <form action="{{ url_for('track') }}"
                   method="POST">
 
                 <input
@@ -689,14 +687,30 @@
 
             </form>
 
+            <p class="track-login-note">
+
+    {% if user %}
+
+        View the latest available status of your grievance.
+
+    {% else %}
+
+        Please log in before tracking a grievance.
+        New to JanSeva AI?
+
+        <a href="{{ url_for('login') }}">Login</a>
+        or
+        <a href="{{ url_for('register') }}">Register</a>.
+
+    {% endif %}
+
+</p>
 
         </div>
-
 
     </div>
 
 </section>
-
 
 
 <!-- =====================================================
@@ -707,10 +721,9 @@
 
     <div class="footer-container">
 
-
         <div class="footer-brand">
 
-            <div class="brand">
+            <a href="{{ url_for('home') }}" class="brand">
 
                 <div class="brand-mark">
                     JS
@@ -724,8 +737,7 @@
 
                 </div>
 
-            </div>
-
+            </a>
 
             <p>
                 Technology for better civic
@@ -737,24 +749,31 @@
 
         <div class="footer-links">
 
-            <a href="/">
+            <a href="{{ url_for('home') }}">
                 Home
             </a>
 
-            <a href="#services">
+            <a href="{{ url_for('home') }}#services">
                 Services
             </a>
 
-            <a href="#how-it-works">
+            <a href="{{ url_for('home') }}#how-it-works">
                 How It Works
             </a>
 
-            <a href="/lodge">
+            <a href="{{ url_for('login') }}">
                 Lodge Complaint
             </a>
 
-        </div>
+            <a href="{{ url_for('login') }}">
+                Login
+            </a>
 
+            <a href="{{ url_for('register') }}">
+                Register
+            </a>
+
+        </div>
 
     </div>
 

@@ -5,7 +5,9 @@ from database.db import get_grievances_with_gps
 from ai.gps_clustering import cluster_grievances
 
 
+
 def cluster_saved_grievances(eps_km=0.5, min_samples=2):
+
     grievances = get_grievances_with_gps()
 
     if not grievances:
@@ -25,16 +27,21 @@ def cluster_saved_grievances(eps_km=0.5, min_samples=2):
     results = []
 
     for grievance, cluster_id in zip(grievances, labels):
+
         results.append({
             "grievance_id": grievance["grievance_id"],
             "category": grievance["category"],
+            "description": grievance["description"],
             "latitude": grievance["latitude"],
             "longitude": grievance["longitude"],
+            "severity": grievance["severity"],
+            "department": grievance["department"],
+            "status": grievance["status"],
+            "image_filename": grievance["image_filename"],
             "cluster_id": cluster_id
         })
 
     return results
-
 
 def get_cluster_summary(eps_km=0.5, min_samples=2):
     results = cluster_saved_grievances(

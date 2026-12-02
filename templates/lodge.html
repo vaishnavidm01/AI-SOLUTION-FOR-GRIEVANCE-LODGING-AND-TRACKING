@@ -10,49 +10,268 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        /* Common JanSeva AI navigation */
+
+        .app-navbar {
+            min-height: 76px;
+            padding: 10px 6.5%;
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5eaf2;
+            position: relative;
+            z-index: 100;
+        }
+
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none !important;
+            flex-shrink: 0;
+        }
+
+        .app-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1760ed, #078b9e);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            box-shadow: 0 5px 12px rgba(23, 96, 237, 0.18);
+        }
+
+        .app-brand-name {
+            color: #17243b;
+            font-size: 21px;
+            font-weight: 750;
+            line-height: 1.2;
+        }
+
+        .app-brand-name span {
+            color: #1760ed;
+        }
+
+        .app-brand-tagline {
+            color: #758198;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .app-nav {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .app-nav a {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 13px;
+            border-radius: 9px;
+            color: #59677e !important;
+            text-decoration: none !important;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .app-nav a:hover,
+        .app-nav a.active {
+            background: #edf4ff;
+            color: #1760ed !important;
+        }
+
+        .app-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex-shrink: 0;
+        }
+
+        .app-profile {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .app-profile-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: #eaf1ff;
+            color: #1760ed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .app-profile-name {
+            color: #17243b;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .app-profile-role {
+            color: #8290a5;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .app-logout {
+            padding: 10px 16px !important;
+            border: 1px solid #d7e1f0;
+            border-radius: 9px;
+            color: #43516a !important;
+            text-decoration: none !important;
+            font-size: 13px;
+            font-weight: 650;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .app-logout:hover {
+            background: #fff1f1;
+            border-color: #f0caca;
+            color: #c43d3d !important;
+        }
+
+        @media (max-width: 1050px) {
+            .app-navbar {
+                padding: 12px 3%;
+                flex-wrap: wrap;
+            }
+
+            .app-nav {
+                order: 3;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app-navbar {
+                gap: 12px;
+            }
+
+            .app-nav {
+                justify-content: flex-start;
+            }
+
+            .app-nav a {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .app-profile-name,
+            .app-profile-role {
+                display: none;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
 
-<!-- ================= HEADER ================= -->
+<!-- NAVIGATION BAR -->
 
-<header class="navbar">
+<header class="app-navbar">
 
-    <div class="logo-area">
-        <div class="logo-icon">JS</div>
+    <a href="{{ url_for('home') }}" class="app-brand">
+
+        <div class="app-logo">JS</div>
 
         <div>
-            <h2>JanSeva AI</h2>
-            <span>Smart Grievance Management</span>
+            <div class="app-brand-name">
+                JanSeva <span>AI</span>
+            </div>
+            <div class="app-brand-tagline">
+                Smart Grievance Management
+            </div>
         </div>
-    </div>
 
-    <nav>
-        <a href="/">Home</a>
-        <a href="/#services">Services</a>
-        <a href="/#how">How It Works</a>
+    </a>
+
+    <nav class="app-nav">
+
+        <a href="{{ url_for('home') }}">Home</a>
+
+        <a href="{{ url_for('citizen_dashboard') }}">Dashboard</a>
+
+        <a href="{{ url_for('lodge') }}" class="active">
+            Lodge Grievance
+        </a>
+
+        <a href="{{ url_for('my_grievances') }}">
+            My Grievances
+        </a>
+
+        <a href="{{ url_for('track') }}">
+            Track Grievance
+        </a>
+
     </nav>
+
+    <div class="app-nav-right">
+
+        <div class="app-profile">
+
+            <div class="app-profile-icon">♙</div>
+
+            <div>
+                <div class="app-profile-name">
+                    {{ session.get('full_name') or 'Citizen' }}
+                </div>
+                <div class="app-profile-role">Citizen Account</div>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="app-logout">
+            Logout
+        </a>
+
+    </div>
 
 </header>
 
 
-<!-- ================= PAGE HEADER ================= -->
+<!-- PAGE HEADER -->
 
 <section class="lodge-header">
+
     <div>
+
         <span class="small-title">CITIZEN SERVICES</span>
 
         <h1>Lodge a Grievance</h1>
 
         <p>
-            Tell us about the civic issue you have noticed.
-            Our system will help analyse and track your complaint.
+            Describe the civic issue you have noticed.
+            Our AI system will automatically analyse and classify
+            your complaint.
         </p>
+
     </div>
+
 </section>
 
 
-<!-- ================= FORM SECTION ================= -->
+<!-- FORM SECTION -->
 
 <section class="lodge-section">
 
@@ -63,30 +282,43 @@
         <div class="lodge-info">
 
             <div class="info-card">
+
                 <div class="info-icon">AI</div>
-                <h3>AI-Assisted Analysis</h3>
+
+                <h3>Automatic AI Classification</h3>
+
                 <p>
-                    Your complaint can be analysed to identify
-                    the appropriate category and severity.
+                    Our NLP model analyses your complaint description
+                    and automatically identifies the appropriate
+                    grievance category.
                 </p>
+
             </div>
 
             <div class="info-card">
+
                 <div class="info-icon">GPS</div>
+
                 <h3>Location Based Reporting</h3>
+
                 <p>
                     Providing the location helps authorities
                     identify where the issue needs attention.
                 </p>
+
             </div>
 
             <div class="info-card">
+
                 <div class="info-icon">ID</div>
+
                 <h3>Track Your Complaint</h3>
+
                 <p>
-                    After submitting your grievance, you can
-                    use your grievance ID to track its progress.
+                    After submitting your grievance, you will receive
+                    a unique grievance ID to track its progress.
                 </p>
+
             </div>
 
         </div>
@@ -97,47 +329,20 @@
         <div class="grievance-form-card">
 
             <div class="form-heading">
-                <span class="small-title">STEP 1</span>
+
+                <span class="small-title">LODGE YOUR COMPLAINT</span>
 
                 <h2>Tell us about the problem</h2>
 
                 <p>Please provide accurate information.</p>
+
             </div>
 
             <form
-                action="/lodge"
+                action="{{ url_for('lodge') }}"
                 method="POST"
                 enctype="multipart/form-data"
             >
-
-                <!-- CATEGORY -->
-
-                <div class="form-group">
-
-                    <label for="category">Issue Category</label>
-
-                    <select
-                        id="category"
-                        name="category"
-                        style="display: none;"
-                    >
-                        <option value="">Select an issue</option>
-
-                        <option value="Road Maintenance">
-                            Road Maintenance
-                        </option>
-
-                        <option value="Water Leakage">
-                            Water Leakage
-                        </option>
-
-                        <option value="Garbage / Sanitation">
-                            Garbage / Sanitation
-                        </option>
-                    </select>
-
-                </div>
-
 
                 <!-- DESCRIPTION -->
 
@@ -154,7 +359,9 @@
                     ></textarea>
 
                     <small>
-                        Please provide as much useful information as possible.
+                        Our AI model will automatically predict the
+                        grievance category based on your description.
+                        You do not need to select a category manually.
                     </small>
 
                 </div>
@@ -175,8 +382,6 @@
                             placeholder="Enter the location of the issue"
                             required
                         >
-
-                        <!-- Hidden GPS coordinates -->
 
                         <input
                             type="hidden"
@@ -242,8 +447,9 @@
                 </button>
 
                 <p class="privacy-note">
-                    Your submitted information is used only
-                    for grievance processing and tracking.
+                    Your submitted information is used for
+                    AI-based grievance classification,
+                    processing and tracking.
                 </p>
 
             </form>
@@ -255,7 +461,7 @@
 </section>
 
 
-<!-- ================= FOOTER ================= -->
+<!-- FOOTER -->
 
 <footer>
 
@@ -277,25 +483,39 @@
         </div>
 
         <div class="footer-links">
-            <a href="/">Home</a>
-            <a href="/#services">Services</a>
-            <a href="/#how">How It Works</a>
+
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <a href="{{ url_for('home') }}#services">Services</a>
+
+            <a href="{{ url_for('home') }}#how-it-works">
+                How It Works
+            </a>
+
+            <a href="{{ url_for('my_grievances') }}">
+                My Grievances
+            </a>
+
         </div>
 
     </div>
 
     <div class="footer-bottom">
+
         <span>© 2026 JanSeva AI</span>
+
         <span>Built for smarter civic services.</span>
+
     </div>
 
 </footer>
 
 
-<!-- ================= LOCATION SCRIPT ================= -->
+<!-- LOCATION SCRIPT -->
 
 <script>
 function getLocation() {
+
     const status = document.getElementById("location-status");
     const locationInput = document.getElementById("location");
     const latitudeInput = document.getElementById("latitude");
@@ -310,7 +530,9 @@ function getLocation() {
     status.textContent = "Detecting your location...";
 
     navigator.geolocation.getCurrentPosition(
+
         function(position) {
+
             const latitude = position.coords.latitude;
             const longitude = position.coords.longitude;
 
@@ -324,6 +546,7 @@ function getLocation() {
         },
 
         function(error) {
+
             latitudeInput.value = "";
             longitudeInput.value = "";
 

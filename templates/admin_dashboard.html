@@ -10,154 +10,1352 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>
+<body class="admin-page">
 
-<header class="navbar">
+<!-- ================= ADMIN NAVBAR ================= -->
 
-    <div class="logo">JanSeva AI</div>
+<header class="admin-navbar">
 
-    <nav>
-        <a href="{{ url_for('gps_map') }}">GPS Map</a>
-        <a href="{{ url_for('logout') }}">Logout</a>
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-brand">
+
+    <div class="brand-mark">JS</div>
+
+    <div class="admin-brand-content">
+        <div class="brand-text">
+            <strong>JanSeva</strong>
+            <span>AI</span>
+        </div>
+
+        <small class="admin-brand-subtitle">
+            Government Grievance Portal
+        </small>
+    </div>
+
+</a>
+
+    <nav class="admin-nav">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="admin-nav-link active">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_dashboard') }}#grievances"
+           class="admin-nav-link">
+            All Grievances
+        </a>
+
+        <a href="{{ url_for('gps_map') }}"
+           class="admin-nav-link">
+            GPS Map
+        </a>
+
+        <a href="{{ url_for('admin_search') }}"
+           class="admin-nav-link">
+            Search Grievance
+        </a>
+        <a href="{{ url_for('admin_duplicate_reviews') }}"
+   class="admin-nav-link">
+    Duplicate Reviews
+</a>
+        <a href="{{ url_for('admin_feedback') }}"
+   class="admin-nav-link">
+    Feedback & Ratings
+</a>
+        <a href="{{ url_for('logout') }}"
+           class="admin-logout">
+            Logout
+        </a>
+
     </nav>
 
 </header>
 
-<main class="admin-section">
 
-    <section class="admin-container">
+<!-- ================= MAIN CONTENT ================= -->
 
-        <h1 class="auth-heading">
-            Government Admin Dashboard
-        </h1>
+<main class="admin-main">
 
-        <p class="small-title">
-            Manage and monitor public grievances
-        </p>
+    <!-- WELCOME SECTION -->
+
+    <section class="admin-welcome">
+
+        <div>
+            <span class="admin-eyebrow">ADMINISTRATION PORTAL</span>
+
+            <h1>Government Admin Dashboard</h1>
+
+            <p>
+                Monitor public grievances, manage departments
+                and track resolution progress from one place.
+            </p>
+        </div>
+
+        <div class="admin-profile">
+            <div class="admin-profile-icon">A</div>
+
+            <div>
+                <strong>Administrator</strong>
+                <span>Government Admin</span>
+            </div>
+        </div>
+
+    </section>
 
 
-        <!-- GRIEVANCE OVERVIEW -->
+    <!-- ================= STATISTICS ================= -->
 
-        <h2>Grievance Overview</h2>
 
-        <div class="dashboard-stats">
+<!-- ================= STATISTICS ================= -->
 
-            <div class="stat-card">
-                <h3>Total Grievances</h3>
-                <p>{{ total_grievances }}</p>
+<section class="admin-overview">
+
+    <div class="admin-section-heading">
+        <div>
+            <h2>Grievance Overview</h2>
+            <p>Summary of reported public issues</p>
+        </div>
+    </div>
+
+    <div class="admin-stats-grid">
+
+        <!-- TOTAL GRIEVANCES -->
+
+        <a href="{{ url_for('admin_dashboard', quick_filter='total') }}#grievances"
+           class="admin-stat-card total-stat admin-stat-link">
+
+            <div class="admin-stat-top">
+                <span>Total Grievances</span>
+                <span class="admin-stat-icon">▤</span>
             </div>
 
-            <div class="stat-card">
-                <h3>Road Complaints</h3>
-                <p>{{ road_count }}</p>
+            <h3>{{ total_grievances }}</h3>
+            <p>All reported grievances</p>
+        </a>
+
+        <!-- ROAD COMPLAINTS -->
+
+        <a href="{{ url_for('admin_dashboard', quick_filter='road') }}#grievances"
+           class="admin-stat-card road-stat admin-stat-link">
+
+            <div class="admin-stat-top">
+                <span>Road Complaints</span>
+                <span class="admin-stat-icon">⌁</span>
             </div>
 
-            <div class="stat-card">
-                <h3>Water Complaints</h3>
-                <p>{{ water_count }}</p>
+            <h3>{{ road_count }}</h3>
+            <p>Road and infrastructure</p>
+        </a>
+
+        <!-- WATER COMPLAINTS -->
+
+        <a href="{{ url_for('admin_dashboard', quick_filter='water') }}#grievances"
+           class="admin-stat-card water-stat admin-stat-link">
+
+            <div class="admin-stat-top">
+                <span>Water Complaints</span>
+                <span class="admin-stat-icon">≈</span>
             </div>
 
-            <div class="stat-card">
-                <h3>Garbage Complaints</h3>
-                <p>{{ garbage_count }}</p>
+            <h3>{{ water_count }}</h3>
+            <p>Water-related issues</p>
+        </a>
+
+        <!-- GARBAGE COMPLAINTS -->
+
+        <a href="{{ url_for('admin_dashboard', quick_filter='garbage') }}#grievances"
+           class="admin-stat-card garbage-stat admin-stat-link">
+
+            <div class="admin-stat-top">
+                <span>Garbage Complaints</span>
+                <span class="admin-stat-icon">♻</span>
             </div>
 
-            <div class="stat-card">
-                <h3>Critical Grievances</h3>
-                <p>{{ critical_count }}</p>
+            <h3>{{ garbage_count }}</h3>
+            <p>Waste management issues</p>
+        </a>
+
+        <!-- CRITICAL GRIEVANCES -->
+
+        <a href="{{ url_for('admin_dashboard', quick_filter='critical') }}#grievances"
+           class="admin-stat-card critical-stat admin-stat-link">
+
+            <div class="admin-stat-top">
+                <span>Critical Grievances</span>
+                <span class="admin-stat-icon">!</span>
             </div>
 
-            <div class="stat-card">
-                <h3>Pending Grievances</h3>
-                <p>{{ pending_count }}</p>
+            <h3>{{ critical_count }}</h3>
+            <p>Requires urgent attention</p>
+        </a>
+
+        <!-- PENDING GRIEVANCES -->
+
+        <a href="{{ url_for('admin_dashboard', quick_filter='pending') }}#grievances"
+           class="admin-stat-card pending-stat admin-stat-link">
+
+            <div class="admin-stat-top">
+                <span>Pending Grievances</span>
+                <span class="admin-stat-icon">◷</span>
             </div>
 
-            <div class="stat-card">
-                <h3>Resolved Grievances</h3>
-                <p>{{ resolved_count }}</p>
+            <h3>{{ pending_count }}</h3>
+            <p>Awaiting resolution</p>
+        </a>
+
+        <!-- RESOLVED GRIEVANCES -->
+
+        <a href="{{ url_for('admin_dashboard', quick_filter='resolved') }}#grievances"
+           class="admin-stat-card resolved-stat admin-stat-link">
+
+            <div class="admin-stat-top">
+                <span>Resolved Grievances</span>
+                <span class="admin-stat-icon">✓</span>
+            </div>
+
+            <h3>{{ resolved_count }}</h3>
+            <p>Successfully resolved</p>
+        </a>
+
+        <!-- OVERDUE GRIEVANCES -->
+
+        <a href="{{ url_for('admin_dashboard', quick_filter='overdue') }}#grievances"
+   class="admin-stat-card critical-stat admin-stat-link">
+
+            <div class="admin-stat-top">
+                <span>Overdue Grievances</span>
+                <span class="admin-stat-icon">!</span>
+            </div>
+
+            <h3>{{ sla_stats.overdue }}</h3>
+            <p>Unresolved cases past SLA deadline</p>
+        </a>
+
+        
+
+    </div>
+
+</section>
+
+<!-- ================= AI DUPLICATE RECOMMENDATIONS ================= -->
+
+<section class="admin-overview"
+         id="ai-duplicate-recommendations"
+         style="margin-bottom: 25px;">
+
+    <div style="
+        padding: 22px 25px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-left: 5px solid #2563eb;
+        border-radius: 10px;
+    ">
+
+        <div style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        ">
+
+            <div>
+                <h2 style="color: #1e3a8a; margin: 0 0 8px;">
+                    AI Duplicate Recommendations
+                </h2>
+
+                <p style="color: #475569; margin: 0;">
+                    AI identifies unresolved grievances that may match
+                    a grievance marked as Resolved. Verify each suggestion.
+                </p>
+            </div>
+
+            <div style="text-align: center;">
+                <h2 style="color: #1d4ed8; font-size: 28px; margin: 0;">
+                    {{ pending_duplicate_count }}
+                </h2>
+
+                <span style="color: #475569; font-size: 12px;">
+                    Total Pending Reviews
+                </span>
             </div>
 
         </div>
 
-        <hr>
+        {% if recommended_for %}
 
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #bfdbfe;">
 
-        <!-- ALL GRIEVANCES -->
+            <h3 style="color: #1e3a8a;">
+                AI Matches for Resolved Grievance:
+                {{ recommended_for }}
+            </h3>
 
-        <h2 id="grievances">All Grievances</h2>
+            {% if focused_duplicate_reviews %}
 
-        {% if grievances %}
-
-        <div class="grievance-grid">
-
-            {% for grievance in grievances %}
-
-            <div class="grievance-card">
-
-                <h3>{{ grievance.grievance_id }}</h3>
-
-                <p>
-                    <strong>Department:</strong>
-                    {{ grievance.department or "Unassigned" }}
+                <p style="color: #475569;">
+                    AI found {{ focused_duplicate_count }}
+                    potential matching unresolved grievance(s).
+                    Review the suggestions below.
                 </p>
 
-                <p>
-                    <strong>Category:</strong>
-                    {{ grievance.category }}
+                {% for review in focused_duplicate_reviews %}
+
+                    <div style="
+                        background: white;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 8px;
+                        padding: 18px;
+                        margin: 15px 0;
+                    ">
+
+                        <h4 style="color: #1e40af;">
+                            Candidate Grievance: {{ review.grievance_id }}
+                        </h4>
+
+                        <p>
+                            <strong>Current Status:</strong>
+                            {{ review.new_status }}
+                        </p>
+
+                        <p>
+                            <strong>Category:</strong>
+                            {{ review.new_category }}
+                        </p>
+
+                        <p>
+                            <strong>Description:</strong>
+                            {{ review.new_description }}
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            {{ review.new_location }}
+                        </p>
+
+                        <div style="
+                            background: #f8fafc;
+                            padding: 12px;
+                            border-radius: 6px;
+                            margin: 12px 0;
+                        ">
+
+                            <h4>Resolved Original Grievance</h4>
+
+                            <p>
+                                <strong>ID:</strong>
+                                {{ review.possible_duplicate_id }}
+                            </p>
+
+                            <p>
+                                <strong>Description:</strong>
+                                {{ review.existing_description }}
+                            </p>
+
+                            <p>
+                                <strong>Location:</strong>
+                                {{ review.existing_location }}
+                            </p>
+
+                            <p>
+                                <strong>Status:</strong>
+                                {{ review.existing_status }}
+                            </p>
+
+                        </div>
+
+                        <h4>AI Detection Results</h4>
+
+                        <p>
+                            <strong>Overall Similarity:</strong>
+                            {{ "%.2f"|format(review.similarity) }}%
+                        </p>
+
+                        <p>
+                            <strong>TF-IDF Similarity:</strong>
+                            {{ "%.2f"|format(review.cosine_similarity) }}%
+                        </p>
+
+                        <p>
+                            <strong>Sequence Similarity:</strong>
+                            {{ "%.2f"|format(review.sequence_similarity) }}%
+                        </p>
+
+                        <p>
+                            <strong>GPS Distance:</strong>
+
+                            {% if review.distance is not none %}
+                                {{ "%.2f"|format(review.distance) }} metres
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </p>
+
+                        <div style="
+                            display: flex;
+                            gap: 10px;
+                            flex-wrap: wrap;
+                            margin-top: 15px;
+                        ">
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'review_duplicate_grievance',
+                                      review_id=review.id
+                                  ) }}">
+
+                                <input type="hidden"
+                                       name="review_status"
+                                       value="Confirmed Duplicate">
+
+                                <button type="submit"
+        style="background:#15803d; color:white; padding:10px 16px; border:none; border-radius:6px; font-weight:700; cursor:pointer;">
+    Confirm Duplicate
+</button>
+
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'review_duplicate_grievance',
+                                      review_id=review.id
+                                  ) }}">
+
+                                <input type="hidden"
+                                       name="review_status"
+                                       value="Not Duplicate">
+
+                                <button type="submit"
+        style="background:#dc2626; color:white; padding:10px 16px; border:none; border-radius:6px; font-weight:700; cursor:pointer;">
+    Mark as Not Duplicate
+</button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p style="color: #475569; margin-top: 15px;">
+                    No pending AI recommendations were found for this
+                    resolved grievance.
                 </p>
 
-                <p>
-                    <strong>Description:</strong>
-                    {{ grievance.description }}
-                </p>
-
-                <p>
-                    <strong>Location:</strong>
-                    {{ grievance.location or "Not provided" }}
-                </p>
-
-                <p>
-                    <strong>Severity:</strong>
-                    {{ grievance.severity }}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
-                    {{ grievance.status }}
-                </p>
-
-                <p>
-                    <strong>Submitted:</strong>
-                    {{ grievance.created_at }}
-                </p>
-
-            </div>
-
-            {% endfor %}
-
-        </div>
+            {% endif %}
 
         {% else %}
 
-        <p>No grievances have been submitted yet.</p>
+            <p style="color: #475569; margin-top: 15px;">
+                When an admin resolves a grievance, AI recommendations
+                for similar unresolved complaints will appear here.
+            </p>
+
+        {% endif %}
+                <div style="margin-top: 20px;">
+
+            <a href="{{ url_for('admin_duplicate_reviews') }}"
+               style="display: inline-block;
+                      background: #1e40af;
+                      color: white;
+                      padding: 10px 18px;
+                      border-radius: 6px;
+                      font-size: 13px;
+                      font-weight: 700;
+                      text-decoration: none;">
+                View All Duplicate Reviews
+            </a>
+
+        </div>
+
+
+
+    </div>
+
+</section>
+
+    <!-- ================= ANALYTICS TOGGLE ================= -->
+
+    <div class="analytics-toggle-wrapper">
+
+        <button
+            type="button"
+            id="analyticsToggle"
+            class="analytics-toggle-button"
+            aria-expanded="false"
+            aria-controls="analyticsSection">
+
+            <span id="analyticsToggleText">View Analytics</span>
+            <span id="analyticsToggleIcon">⌄</span>
+
+        </button>
+
+    </div>
+
+
+    <!-- ================= ANALYTICS DASHBOARD ================= -->
+
+    <section class="admin-analytics"
+             id="analyticsSection"
+             hidden>
+
+        <div class="admin-section-heading">
+            <div>
+                <h2>Grievance Analytics</h2>
+                <p>
+                    Visual insights into public complaints
+                    and resolution trends.
+                </p>
+            </div>
+        </div>
+
+        <div class="analytics-grid">
+
+            <!-- DEPARTMENT DISTRIBUTION -->
+
+            <div class="analytics-card">
+
+                <h3>Department-wise Distribution</h3>
+                <p>Grievances reported across departments</p>
+
+                <div class="analytics-chart-container">
+                    <canvas id="departmentChart"></canvas>
+                </div>
+
+            </div>
+
+
+
+            <!-- SEVERITY DISTRIBUTION -->
+
+            <div class="analytics-card">
+
+                <h3>Severity Distribution</h3>
+                <p>Breakdown of reported grievance severity</p>
+
+                <div class="analytics-chart-container">
+                    <canvas id="severityChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- STATUS DISTRIBUTION -->
+
+            <div class="analytics-card">
+
+                <h3>Status Distribution</h3>
+                <p>Current grievance resolution status</p>
+
+                <div class="analytics-chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- MONTHLY TREND -->
+
+            <div class="analytics-card analytics-wide">
+
+                <h3>Monthly Grievance Trends</h3>
+                <p>Grievances received during the last six months</p>
+
+                <div class="analytics-chart-container analytics-line-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= GRIEVANCE MANAGEMENT ================= -->
+
+    <section class="admin-management" id="grievances">
+
+        <div class="admin-section-heading">
+
+            <div>
+                <h2>Grievance Management</h2>
+                <p>
+                    Review complaints and manage their resolution status.
+                </p>
+            </div>
+
+            <!-- ADMIN ACTION BUTTONS -->
+
+            <div class="admin-management-actions">
+
+                <a href="{{ url_for('gps_map') }}"
+                   class="admin-map-button">
+                    View GPS Clusters →
+                </a>
+
+                <a href="{{ url_for('export_grievances_csv') }}"
+                   class="admin-map-button">
+                    Download CSV Report ↓
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= FILTER PANEL ================= -->
+
+        <div class="admin-filter-panel">
+
+            <div class="admin-filter-heading">
+
+                <div>
+                    <h3>Filter Grievances</h3>
+                    <p>
+                        Find complaints by department or severity.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <form method="GET"
+                  action="{{ url_for('admin_dashboard') }}"
+                  class="admin-filter-form">
+
+
+                <!-- DEPARTMENT FILTER -->
+
+                <div class="admin-filter-field">
+
+                    <label for="department">
+                        Department
+                    </label>
+
+                    <select name="department" id="department">
+
+                        <option value="">All Departments</option>
+
+                        <option value="Roads and Infrastructure Department"
+                            {% if selected_department == "Roads and Infrastructure Department" %}selected{% endif %}>
+                            Roads
+                        </option>
+
+                        <option value="Water Management Department"
+                            {% if selected_department == "Water Management Department" %}selected{% endif %}>
+                            Water
+                        </option>
+
+                        <option value="Solid Waste Management Department"
+                            {% if selected_department == "Solid Waste Management Department" %}selected{% endif %}>
+                            Garbage
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- SEVERITY FILTER -->
+
+                <div class="admin-filter-field">
+
+                    <label for="severity">
+                        Severity Level
+                    </label>
+
+                    <select name="severity" id="severity">
+
+                        <option value="">All Severities</option>
+
+                        {% for level in ["Critical", "High", "Medium", "Low"] %}
+
+                            <option value="{{ level }}"
+                                {% if selected_severity == level %}selected{% endif %}>
+                                {{ level }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- STATUS FILTER -->
+
+                <div class="admin-filter-field">
+
+                    <label for="status">Status</label>
+
+                    <select name="status" id="status">
+
+                        <option value="">All Statuses</option>
+
+                        {% for status_option in ["Pending", "Submitted", "In Progress", "Resolved"] %}
+
+                            <option value="{{ status_option }}"
+                                {% if selected_status == status_option %}selected{% endif %}>
+                                {{ status_option }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- FILTER ACTIONS -->
+
+                <div class="admin-filter-actions">
+
+                    <button type="submit"
+                            class="admin-apply-button">
+                        Apply Filters
+                    </button>
+
+                    <a href="{{ url_for('admin_dashboard') }}"
+                       class="admin-reset-button">
+                        Reset Filters
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- ================= GRIEVANCE RECORDS ================= -->
+
+        <div class="admin-records-heading">
+
+            <h3>Reported Grievances</h3>
+
+            <span>
+                Review and update complaint status
+            </span>
+
+        </div>
+
+
+        {% if grievances %}
+
+            <div class="admin-grievance-grid">
+
+                {% for grievance in grievances %}
+
+                    <article class="admin-grievance-card">
+
+
+                        <!-- GRIEVANCE HEADER -->
+
+                        <div class="admin-grievance-header">
+
+                            <div>
+
+                                <span class="admin-record-label">
+                                    GRIEVANCE ID
+                                </span>
+
+                                <h3>{{ grievance.grievance_id }}</h3>
+
+                            </div>
+
+
+                            <span class="admin-severity-badge
+                                {% if grievance.severity == 'Critical' %}severity-critical
+                                {% elif grievance.severity == 'High' %}severity-high
+                                {% elif grievance.severity == 'Medium' %}severity-medium
+                                {% else %}severity-low{% endif %}">
+
+                                {{ grievance.severity }}
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- GRIEVANCE DETAILS -->
+
+                        <div class="admin-grievance-details">
+
+                            <div class="admin-detail-item">
+
+                                <span>Department</span>
+
+                                <strong>
+                                    {{ grievance.department or "Unassigned" }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="admin-detail-item">
+
+                                <span>Category</span>
+
+                                <strong>
+                                    {{ grievance.category }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="admin-detail-item">
+
+                                <span>Location</span>
+
+                                <strong>
+                                    {{ grievance.location or "Not provided" }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="admin-detail-item">
+
+                                <span>Current Status</span>
+
+                                <strong class="admin-current-status
+                                    {% set current_status = (grievance.status or '')|lower|trim %}
+                                    {% if current_status == 'resolved' %}status-resolved
+                                    {% elif current_status == 'in progress' %}status-in-progress
+                                    {% elif current_status == 'pending' %}status-pending
+                                    {% else %}status-submitted{% endif %}">
+
+                                    {{ grievance.status or "Not set" }}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- DESCRIPTION -->
+
+                        <div class="admin-description">
+
+                            <span>Description</span>
+
+                            <p>
+                                {{ grievance.description }}
+                            </p>
+
+                        </div>
+
+
+                        <!-- UPLOADED IMAGE -->
+
+                        {% if grievance.image_filename %}
+
+                            <div class="admin-image-action">
+
+                                <a href="{{ url_for('view_grievance_image', grievance_id=grievance.grievance_id) }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    View Uploaded Image ↗
+
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- SUBMITTED DATE -->
+
+
+<!-- SUBMITTED DATE -->
+
+<div class="admin-submitted-date">
+
+    Submitted: {{ grievance.created_at }}
+
+</div>
+
+
+<!-- SLA DEADLINE AND ESCALATION DETAILS -->
+
+<div class="admin-grievance-details">
+
+    <div class="admin-detail-item">
+
+        <span>SLA Deadline</span>
+
+        <strong>
+            {{ grievance.sla_deadline or "Not Available" }}
+        </strong>
+
+    </div>
+
+
+    <div class="admin-detail-item">
+
+        <span>SLA Status</span>
+
+        {% if grievance.status|lower|trim == "resolved" %}
+
+            <strong class="status-resolved">
+                Resolved
+            </strong>
+
+        {% elif grievance.is_overdue %}
+
+            <strong style="color: #dc2626;">
+                Overdue
+            </strong>
+
+        {% else %}
+
+            <strong style="color: #16845b;">
+                Within Deadline
+            </strong>
 
         {% endif %}
 
-        <hr>
+    </div>
 
 
-        <!-- GPS CLUSTER LINK -->
+    <div class="admin-detail-item">
 
-        <a href="{{ url_for('gps_map') }}"
-           class="submit-grievance">
-            View GPS Clusters
-        </a>
+        <span>Escalation Status</span>
+
+        {% if grievance.is_escalated %}
+
+            <strong style="color: #dc2626;">
+                Escalated
+            </strong>
+
+        {% else %}
+
+            <strong style="color: #16845b;">
+                Not Escalated
+            </strong>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+
+                        <!-- STATUS UPDATE -->
+
+                        <form method="POST"
+                              action="{{ url_for('update_status', grievance_id=grievance.grievance_id) }}"
+                              class="admin-status-form">
+
+
+                            <div class="admin-status-field">
+
+                                <label for="status-{{ grievance.grievance_id }}">
+                                    Update Grievance Status
+                                </label>
+
+
+<select name="status"
+        id="status-{{ grievance.grievance_id }}"
+        required>
+
+    {% if grievance.status == "Duplicate" %}
+
+        <option value="Duplicate" selected disabled>
+            Duplicate (Confirmed)
+        </option>
+
+    {% else %}
+
+        {% for status_option in ["Pending", "Submitted", "In Progress", "Resolved"] %}
+
+            <option value="{{ status_option }}"
+                {% if grievance.status == status_option %}selected{% endif %}>
+
+                {{ status_option }}
+
+            </option>
+
+        {% endfor %}
+
+    {% endif %}
+
+</select>
+
+
+                            </div>
+
+
+                            <button type="submit"
+                                    class="admin-update-button">
+
+                                Update Status
+
+                            </button>
+
+                        </form>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+        {% else %}
+
+
+            <!-- EMPTY STATE -->
+
+            <div class="admin-empty-state">
+
+                <div class="admin-empty-icon">▤</div>
+
+                <h3>No Grievances Found</h3>
+
+                <p>
+                    No grievances match the selected filters.
+                    Try changing the filters or resetting them.
+                </p>
+
+                <a href="{{ url_for('admin_dashboard') }}#grievances"
+                   class="admin-reset-button">
+
+                    View All Grievances
+
+                </a>
+
+            </div>
+
+        {% endif %}
 
     </section>
 
 </main>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="admin-footer">
+
+    <strong>JanSeva AI</strong>
+
+    <p>
+        AI-powered public grievance lodging and tracking system.
+    </p>
+
+    <span>
+        © 2026 JanSeva AI. All rights reserved.
+    </span>
+
+</footer>
+
+
+<!-- ================= ANALYTICS CHARTS ================= -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Common chart configuration
+
+    Chart.defaults.font.family = "Arial, sans-serif";
+    Chart.defaults.color = "#64748b";
+
+
+    // ================= ANALYTICS TOGGLE =================
+
+    const analyticsToggle = document.getElementById("analyticsToggle");
+
+    const analyticsSection = document.getElementById("analyticsSection");
+
+    const analyticsToggleText = document.getElementById("analyticsToggleText");
+
+    const analyticsToggleIcon = document.getElementById("analyticsToggleIcon");
+
+
+    analyticsToggle.addEventListener("click", function () {
+
+        const isHidden = analyticsSection.hidden;
+
+        analyticsSection.hidden = !isHidden;
+
+        analyticsToggleText.textContent = isHidden
+            ? "Hide Analytics"
+            : "View Analytics";
+
+        analyticsToggleIcon.textContent = isHidden
+            ? "⌃"
+            : "⌄";
+
+        analyticsToggle.setAttribute(
+            "aria-expanded",
+            isHidden ? "true" : "false"
+        );
+
+
+        // Resize charts when analytics becomes visible
+
+        if (isHidden) {
+
+            requestAnimationFrame(function () {
+
+                [
+                    "departmentChart",
+                    "severityChart",
+                    "statusChart",
+                    "monthlyChart"
+
+                ].forEach(function (chartId) {
+
+                    const chart = Chart.getChart(chartId);
+
+                    if (chart) {
+                        chart.resize();
+                    }
+
+                });
+
+            });
+
+        }
+
+    });
+
+
+    // ================= DATA RECEIVED FROM FLASK =================
+
+    const departmentLabels = {{ department_labels | tojson }};
+    const departmentValues = {{ department_values | tojson }};
+
+    const severityLabels = {{ severity_labels | tojson }};
+    const severityValues = {{ severity_values | tojson }};
+
+    const statusLabels = {{ status_labels | tojson }};
+    const statusValues = {{ status_values | tojson }};
+
+    const monthlyLabels = {{ monthly_labels | tojson }};
+    const monthlyValues = {{ monthly_values | tojson }};
+
+
+    // ================= 1. DEPARTMENT DISTRIBUTION =================
+
+    new Chart(document.getElementById("departmentChart"), {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: departmentLabels,
+
+            datasets: [{
+
+                data: departmentValues,
+
+                backgroundColor: [
+                    "#2563eb",
+                    "#06b6d4",
+                    "#8b5cf6",
+                    "#f59e0b",
+                    "#10b981",
+                    "#64748b"
+                ],
+
+                borderWidth: 2,
+                borderColor: "#ffffff"
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // ================= 2. SEVERITY DISTRIBUTION =================
+
+    new Chart(document.getElementById("severityChart"), {
+
+        type: "pie",
+
+        data: {
+
+            labels: severityLabels,
+
+            datasets: [{
+
+                data: severityValues,
+
+                backgroundColor: [
+                    "#dc2626",
+                    "#f97316",
+                    "#eab308",
+                    "#16a34a"
+                ],
+
+                borderWidth: 2,
+                borderColor: "#ffffff"
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // ================= 3. STATUS DISTRIBUTION =================
+
+    new Chart(document.getElementById("statusChart"), {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: statusLabels,
+
+            datasets: [{
+
+                data: statusValues,
+
+                backgroundColor: [
+                    "#f59e0b",
+                    "#3b82f6",
+                    "#8b5cf6",
+                    "#16a34a"
+                ],
+
+                borderWidth: 2,
+                borderColor: "#ffffff"
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // ================= 4. MONTHLY GRIEVANCE TRENDS =================
+
+    new Chart(document.getElementById("monthlyChart"), {
+
+        type: "line",
+
+        data: {
+
+            labels: monthlyLabels,
+
+            datasets: [{
+
+                label: "Grievances Received",
+
+                data: monthlyValues,
+
+                borderColor: "#2563eb",
+                backgroundColor: "rgba(37, 99, 235, 0.12)",
+
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: "#2563eb"
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: true,
+                    position: "top"
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+});
+
+</script>
 
 </body>
 </html>

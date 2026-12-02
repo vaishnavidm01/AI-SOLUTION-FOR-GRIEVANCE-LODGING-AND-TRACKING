@@ -1,19 +1,21 @@
 
 from ultralytics import YOLO
 import os
-
+from functools import lru_cache
 # Load a lightweight YOLO model.
 # Note: this general model is for setup testing,
 # not reliable pothole detection yet.
 MODEL_NAME = "ai/models/best.pt"
-
+@lru_cache(maxsize=1)
+def get_yolo_model():
+    return YOLO(MODEL_NAME)
 
 def detect_potholes(image_path):
     if not os.path.exists(image_path):
         return {"success": False, "message": "Image not found"}
 
     try:
-        model = YOLO(MODEL_NAME)
+        model = get_yolo_model()
         results = model.predict(
             source=image_path,
             imgsz=640,

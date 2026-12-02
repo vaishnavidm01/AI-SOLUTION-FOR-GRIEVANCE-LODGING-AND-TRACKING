@@ -1,113 +1,1196 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JanSeva AI - GPS Grievance Map</title>
 
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    >
+    <meta name="description"
+          content="JanSeva AI GPS grievance map for viewing reported complaints and nearby clusters.">
+
+    <title>GPS Grievance Map | JanSeva AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
+        /* ==============================
+           GPS MAP PAGE DESIGN
+        ============================== */
+
+        .gps-page,
+        .gps-page * {
+            box-sizing: border-box;
+        }
+
+        .gps-page {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: clamp(16px, 3vw, 32px);
+            overflow-x: clip;
+        }
+
+        /* ==============================
+           NAVIGATION
+        ============================== */
+
+        .gps-navbar {
+            width: 100%;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 14px clamp(16px, 3vw, 32px);
+            background: #ffffff;
+            border-bottom: 1px solid #e5eaf1;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        }
+
+        .gps-brand a {
+    color: #173b70;
+    font-size: 22px;
+    font-weight: 800;
+    text-decoration: none;
+    letter-spacing: -0.5px;
+}
+
+        .gps-nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .gps-nav-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            color: #29415f;
+            background: #f1f5f9;
+            font-size: 14px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background 0.2s ease,
+                        color 0.2s ease,
+                        transform 0.2s ease;
+        }
+
+        .gps-nav-links a:hover {
+            color: #ffffff;
+            background: #245ca6;
+            transform: translateY(-1px);
+        }
+
+        .gps-nav-links a.active {
+            color: #ffffff;
+            background: #245ca6;
+        }
+
+        .gps-nav-links a.logout-link {
+            color: #b42318;
+            background: #fff1f0;
+        }
+
+        .gps-nav-links a.logout-link:hover {
+            color: #ffffff;
+            background: #c9362b;
+        }
+
+        /* ==============================
+           PAGE HEADING
+        ============================== */
+
+        .gps-heading {
+            margin-bottom: 24px;
+        }
+
+        .gps-heading h1 {
+            margin: 0 0 10px;
+            color: #172b4d;
+            font-size: clamp(25px, 3vw, 34px);
+            line-height: 1.25;
+            font-weight: 800;
+        }
+
+        .gps-heading p {
             margin: 0;
-            padding: 24px;
-            background: #f4f7fb;
-            color: #1f2937;
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1.7;
         }
 
-        h1 {
-            margin-bottom: 8px;
+        /* ==============================
+           SUMMARY CARDS
+        ============================== */
+
+        .gps-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            width: 100%;
+            margin-bottom: 24px;
         }
 
-        #summary {
-            margin: 16px 0;
+        .gps-stat-card {
+            min-width: 0;
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #e5eaf1;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .gps-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
+        }
+
+        .gps-stat-label {
+            display: block;
+            margin-bottom: 10px;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .gps-stat-value {
+            display: block;
+            color: #173b70;
+            font-size: clamp(27px, 3vw, 36px);
+            font-weight: 800;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .gps-stat-card.cluster-card .gps-stat-value {
+            color: #16805d;
+        }
+
+        .gps-stat-card.unclustered-card .gps-stat-value {
+            color: #c07817;
+        }
+
+        .gps-error {
+            grid-column: 1 / -1;
             padding: 16px;
-            background: white;
+            color: #b42318;
+            background: #fff1f0;
+            border: 1px solid #fecdca;
             border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        /* ==============================
+           MAP SECTION
+        ============================== */
+
+        .gps-map-section {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #e5eaf1;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        .gps-map-section h2 {
+            margin: 6px 8px 14px;
+            color: #243b5a;
+            font-size: 19px;
+            line-height: 1.4;
         }
 
         #map {
-            height: 500px;
             width: 100%;
-            border-radius: 10px;
-            border: 1px solid #ddd;
+            height: clamp(350px, 58vh, 620px);
+            min-height: 320px;
+            border: 1px solid #dbe3ed;
+            border-radius: 11px;
+            z-index: 1;
         }
 
-        a {
-            color: #1769aa;
+        .leaflet-popup-content {
+            max-width: 230px;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
         }
+
+        /* ==============================
+           BACK NAVIGATION
+        ============================== */
+
+        .gps-map-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .gps-back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 17px;
+            color: #ffffff;
+            background: #245ca6;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background 0.2s ease,
+                        transform 0.2s ease;
+        }
+
+        .gps-back-link:hover {
+            background: #173f79;
+            transform: translateY(-1px);
+        }
+
+        /* ==============================
+           KEYBOARD ACCESSIBILITY
+        ============================== */
+
+        .gps-page a:focus-visible {
+            outline: 3px solid #f4b740;
+            outline-offset: 3px;
+        }
+
+        /* ==============================
+           TABLET RESPONSIVENESS
+        ============================== */
+
+        @media (max-width: 850px) {
+
+            .gps-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .gps-stat-card:last-child {
+                grid-column: 1 / -1;
+            }
+
+            .gps-navbar {
+                align-items: flex-start;
+            }
+        }
+
+        /* ==============================
+           MOBILE RESPONSIVENESS
+        ============================== */
+
+        @media (max-width: 600px) {
+
+            .gps-navbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px 16px;
+            }
+
+            .gps-brand {
+                text-align: center;
+            }
+
+            .gps-nav-links {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+            }
+
+            .gps-nav-links a {
+                width: 100%;
+                padding: 10px 8px;
+                text-align: center;
+            }
+
+            .gps-page {
+                padding: 18px 14px;
+            }
+
+            .gps-heading h1 {
+                font-size: 25px;
+            }
+
+            .gps-heading p {
+                font-size: 15px;
+            }
+
+            .gps-summary-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .gps-stat-card:last-child {
+                grid-column: auto;
+            }
+
+            .gps-stat-card {
+                padding: 17px;
+            }
+
+            #map {
+                height: 430px;
+                min-height: 300px;
+            }
+
+            .gps-map-section {
+                padding: 8px;
+            }
+
+            .gps-map-actions {
+                flex-direction: column;
+            }
+
+            .gps-back-link {
+                width: 100%;
+            }
+        }
+
+        /* ==============================
+           REDUCED MOTION
+        ============================== */
+
+        @media (prefers-reduced-motion: reduce) {
+            .gps-page *,
+            .gps-page *::before,
+            .gps-page *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+
+/* ==============================
+   CLUSTER AND GRIEVANCE DETAILS
+============================== */
+
+.gps-details-section {
+    width: 100%;
+    min-width: 0;
+    margin-top: 24px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+}
+
+.gps-details-section[hidden] {
+    display: none;
+}
+
+.gps-details-section h2 {
+    margin: 0 0 12px;
+    color: #243b5a;
+    font-size: 21px;
+}
+
+#details-description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#cluster-grievance-list[hidden] {
+    display: none;
+}
+
+#cluster-grievance-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.gps-grievance-item {
+    min-width: 0;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.gps-grievance-item h3 {
+    margin: 0 0 9px;
+    color: #173b70;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.gps-grievance-item p {
+    margin: 6px 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.gps-view-grievance {
+    min-height: 38px;
+    margin-top: 10px;
+    padding: 8px 14px;
+    color: #ffffff;
+    background: #245ca6;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gps-view-grievance:hover {
+    background: #173f79;
+}
+
+/* Severity labels */
+
+.gps-severity-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.gps-severity-critical {
+    color: #b42318;
+    background: #fee4e2;
+}
+
+.gps-severity-high {
+    color: #b54708;
+    background: #ffead5;
+}
+
+.gps-severity-medium {
+    color: #854d0e;
+    background: #fef3c7;
+}
+
+.gps-severity-low {
+    color: #067647;
+    background: #dcfae6;
+}
+
+/* Selected grievance details */
+
+#selected-grievance-detail {
+    margin-top: 20px;
+}
+
+.gps-grievance-detail {
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #dbe3ed;
+    border-radius: 12px;
+}
+
+.gps-grievance-detail h3 {
+    margin: 0 0 14px;
+    color: #173b70;
+    font-size: 19px;
+}
+
+.gps-grievance-detail p {
+    margin: 9px 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.gps-detail-image {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    max-height: 300px;
+    margin-top: 14px;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+    .gps-details-section {
+        padding: 16px;
+    }
+
+    #cluster-grievance-list {
+        grid-template-columns: 1fr;
+    }
+
+    .gps-grievance-detail {
+        padding: 14px;
+    }
+}
+
     </style>
+
 </head>
 
 <body>
-    <h1>JanSeva AI — GPS Grievance Map</h1>
-    <p>View reported grievances and identify nearby complaint clusters.</p>
 
-    <div id="summary">
-        Loading grievance summary...
-    </div>
+    <!-- NAVIGATION -->
 
-    <div id="map"></div>
+    <header class="gps-navbar">
 
-    <p><a href="/">Back to Home</a></p>
+        <div class="gps-brand">
+    <a href="{{ url_for('admin_dashboard') }}" class="brand">
+        <div class="brand-mark">JS</div>
+        <div class="brand-text">
+            <strong>JanSeva</strong>
+            <span>AI</span>
+        </div>
+    </a>
+</div>
+
+        <nav class="gps-nav-links" aria-label="Admin navigation">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                Admin Dashboard
+            </a>
+
+            <a href="{{ request.path }}" class="active"
+                aria-current="page">
+                GPS Map
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                Logout
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <main class="gps-page">
+
+        <!-- PAGE HEADING -->
+
+        <section class="gps-heading">
+
+            <h1>GPS Grievance Map</h1>
+
+            <p>
+                View reported grievances and identify nearby complaint
+                clusters using geographical coordinates.
+            </p>
+
+        </section>
+
+
+        <!-- GPS SUMMARY -->
+
+        <section class="gps-summary-grid"
+                 id="summary"
+                 aria-label="GPS grievance summary"
+                 aria-live="polite">
+
+            <article class="gps-stat-card">
+
+                <span class="gps-stat-label">
+                    Total GPS Grievances
+                </span>
+
+                <strong class="gps-stat-value" id="total-grievances">
+                    --
+                </strong>
+
+            </article>
+
+
+            <article class="gps-stat-card cluster-card">
+
+                <span class="gps-stat-label">
+                    Clusters Identified
+                </span>
+
+                <strong class="gps-stat-value" id="total-clusters">
+                    --
+                </strong>
+
+            </article>
+
+
+            <article class="gps-stat-card unclustered-card">
+
+                <span class="gps-stat-label">
+                    Unclustered Grievances
+                </span>
+
+                <strong class="gps-stat-value" id="total-unclustered">
+                    --
+                </strong>
+
+            </article>
+
+        </section>
+
+
+        <!-- MAP -->
+
+        <section class="gps-map-section">
+
+            <h2>Reported Grievance Locations</h2>
+
+            <div id="map"
+                 role="application"
+                 aria-label="Interactive map showing GPS grievance locations">
+            </div>
+
+        </section>
+
+<!-- CLUSTER AND GRIEVANCE DETAILS -->
+
+<section class="gps-details-section" id="gps-details" hidden>
+
+    <h2 id="details-heading">Grievance Details</h2>
+
+    <p id="details-description">
+        Select a cluster or grievance marker on the map to view details.
+    </p>
+
+    <!-- List of grievances in the selected cluster -->
+    <div id="cluster-grievance-list"></div>
+
+    <!-- Complete details of the selected grievance -->
+    <div id="selected-grievance-detail"></div>
+
+</section>
+
+
+
+        <!-- BACK NAVIGATION -->
+
+        <div class="gps-map-actions">
+
+            <a class="gps-back-link"
+               href="{{ url_for('admin_dashboard') }}">
+                &larr; Back to Admin Dashboard
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <!-- LEAFLET -->
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
+
+    <!-- GPS MAP SCRIPT -->
+
     <script>
-        const map = L.map("map").setView([20.5937, 78.9629], 5);
 
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenStreetMap contributors"
-        }).addTo(map);
+// ========================================
+// INITIALIZE MAP
+// ========================================
 
-        fetch("/api/gps-grievances")
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Could not load grievance data.");
+const map = L.map("map").setView(
+    [20.5937, 78.9629],
+    5
+);
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: "&copy; OpenStreetMap contributors"
+    }
+).addTo(map);
+
+
+// ========================================
+// HTML ELEMENTS
+// ========================================
+
+const detailsSection = document.getElementById("gps-details");
+const detailsHeading = document.getElementById("details-heading");
+const detailsDescription = document.getElementById("details-description");
+const clusterList = document.getElementById("cluster-grievance-list");
+const selectedDetail = document.getElementById("selected-grievance-detail");
+
+// Keep the selected cluster so the admin can return to its grievance list.
+let currentClusterItems = null;
+let currentClusterId = null;
+let currentClusterNumber = null;
+
+
+// Flask URL template for uploaded images.
+const imageUrlTemplate = {{ url_for('uploaded_file', filename='__IMAGE_FILENAME__') | tojson }};
+
+
+// ========================================
+// HELPER: CREATE SAFE TEXT ELEMENT
+// ========================================
+
+function createTextLine(label, value) {
+
+    const paragraph = document.createElement("p");
+
+    const strong = document.createElement("strong");
+    strong.textContent = label + ": ";
+
+    paragraph.appendChild(strong);
+    paragraph.appendChild(
+        document.createTextNode(String(value ?? "Not available"))
+    );
+
+    return paragraph;
+}
+
+
+// ========================================
+// HELPER: SEVERITY BADGE
+// ========================================
+
+function createSeverityBadge(severity) {
+
+    const badge = document.createElement("span");
+
+    const value = String(severity ?? "Unknown").toLowerCase();
+
+    badge.className = "gps-severity-badge";
+
+    if (value === "critical") {
+        badge.classList.add("gps-severity-critical");
+    }
+    else if (value === "high") {
+        badge.classList.add("gps-severity-high");
+    }
+    else if (value === "medium") {
+        badge.classList.add("gps-severity-medium");
+    }
+    else if (value === "low") {
+        badge.classList.add("gps-severity-low");
+    }
+
+    badge.textContent = severity ?? "Unknown";
+
+    return badge;
+}
+
+
+// ========================================
+// DISPLAY ONE GRIEVANCE'S FULL DETAILS
+// ========================================
+
+function showGrievance(item, fromCluster = false) {
+
+    if (!item) {
+        console.error("No grievance data was supplied to showGrievance().");
+        return;
+    }
+
+    detailsSection.hidden = false;
+    detailsHeading.textContent = "Grievance Details";
+    detailsDescription.textContent =
+        "Complete information about the selected grievance.";
+
+    // Hide the cluster list so the selected grievance details are visible.
+    clusterList.hidden = true;
+    selectedDetail.replaceChildren();
+
+    const card = document.createElement("div");
+    card.className = "gps-grievance-detail";
+
+    // Allow the admin to return to the selected cluster's grievance list.
+    if (
+        fromCluster &&
+        Array.isArray(currentClusterItems) &&
+        currentClusterItems.length > 0
+    ) {
+        const backButton = document.createElement("button");
+        backButton.type = "button";
+        backButton.className = "gps-view-grievance";
+        backButton.textContent = `Back to Cluster ${currentClusterNumber}`;
+
+        backButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            showCluster(
+                currentClusterId,
+                currentClusterItems,
+                currentClusterNumber
+            );
+        });
+
+        card.appendChild(backButton);
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent = item.grievance_id ?? "Grievance Details";
+    card.appendChild(heading);
+
+    card.appendChild(createTextLine("Category", item.category));
+    card.appendChild(createTextLine("Description", item.description));
+    card.appendChild(createTextLine("Department", item.department));
+    card.appendChild(createTextLine("Status", item.status));
+
+    const severityLine = document.createElement("p");
+    const severityLabel = document.createElement("strong");
+    severityLabel.textContent = "Severity: ";
+
+    severityLine.appendChild(severityLabel);
+    severityLine.appendChild(createSeverityBadge(item.severity));
+    card.appendChild(severityLine);
+
+    card.appendChild(createTextLine("Latitude", item.latitude));
+    card.appendChild(createTextLine("Longitude", item.longitude));
+
+    if (item.image_filename) {
+        const image = document.createElement("img");
+        image.className = "gps-detail-image";
+        image.src = imageUrlTemplate.replace(
+            "__IMAGE_FILENAME__",
+            encodeURIComponent(String(item.image_filename))
+        );
+        image.alt = "Uploaded grievance image";
+
+        image.onerror = function () {
+            image.remove();
+        };
+
+        card.appendChild(image);
+    }
+
+    selectedDetail.appendChild(card);
+
+    // Scroll to the details themselves, not merely the outer section.
+    selectedDetail.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+// ========================================
+// DISPLAY GRIEVANCES IN A SELECTED CLUSTER
+// ========================================
+
+function showCluster(clusterId, items, clusterNumber) {
+
+    if (!Array.isArray(items) || items.length === 0) {
+        console.warn("The selected cluster has no grievances.");
+        return;
+    }
+
+    currentClusterId = clusterId;
+    currentClusterItems = items;
+    currentClusterNumber = clusterNumber;
+
+    detailsSection.hidden = false;
+    detailsHeading.textContent =
+        `Cluster ${clusterNumber} — ${items.length} Grievances`;
+
+    detailsDescription.textContent =
+        "Select a grievance below to view its complete details.";
+
+    clusterList.hidden = false;
+    clusterList.replaceChildren();
+    selectedDetail.replaceChildren();
+
+    items.forEach(item => {
+
+        const card = document.createElement("article");
+        card.className = "gps-grievance-item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.grievance_id ?? "Unknown ID";
+        card.appendChild(heading);
+
+        card.appendChild(
+            createTextLine("Category", item.category)
+        );
+
+        const severityLine = document.createElement("p");
+        const severityLabel = document.createElement("strong");
+        severityLabel.textContent = "Severity: ";
+
+        severityLine.appendChild(severityLabel);
+        severityLine.appendChild(createSeverityBadge(item.severity));
+        card.appendChild(severityLine);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "gps-view-grievance";
+        button.textContent = "View Full Details";
+
+        button.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            showGrievance(item, true);
+        });
+
+        card.appendChild(button);
+        clusterList.appendChild(card);
+    });
+
+    detailsSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+// ========================================
+// FETCH GPS GRIEVANCE DATA
+// ========================================
+
+fetch("{{ url_for('gps_grievances_api') }}")
+
+    .then(response => {
+
+        if (!response.ok) {
+            throw new Error("Could not load grievance data.");
+        }
+
+        return response.json();
+    })
+
+    .then(data => {
+
+        // Update summary cards.
+
+        document.getElementById("total-grievances").textContent =
+            data.total ?? 0;
+
+        document.getElementById("total-clusters").textContent =
+            data.clusters_found ?? 0;
+
+        document.getElementById("total-unclustered").textContent =
+            data.unclustered ?? 0;
+
+
+        const grievances = data.grievances || [];
+
+        const bounds = [];
+
+        const clusterGroups = new Map();
+
+        const unclusteredGrievances = [];
+
+
+        // ========================================
+        // VALIDATE AND GROUP GRIEVANCES
+        // ========================================
+
+        grievances.forEach(item => {
+
+            const latitude = Number(item.latitude);
+            const longitude = Number(item.longitude);
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude) ||
+                latitude < -90 ||
+                latitude > 90 ||
+                longitude < -180 ||
+                longitude > 180
+            ) {
+                return;
+            }
+
+            item.latitude = latitude;
+            item.longitude = longitude;
+
+            bounds.push([latitude, longitude]);
+
+            const clusterId = Number(item.cluster_id);
+
+            if (clusterId === -1) {
+
+                unclusteredGrievances.push(item);
+
+            }
+            else {
+
+                if (!clusterGroups.has(clusterId)) {
+                    clusterGroups.set(clusterId, []);
                 }
-                return response.json();
-            })
-            .then(data => {
-                document.getElementById("summary").textContent =
-                    `GPS grievances: ${data.total} | ` +
-                    `Clusters: ${data.clusters_found} | ` +
-                    `Unclustered: ${data.unclustered}`;
 
-                const bounds = [];
+                clusterGroups.get(clusterId).push(item);
+            }
+        });
 
-                data.grievances.forEach(item => {
-                    const marker = L.marker([
-                        item.latitude,
-                        item.longitude
-                    ]).addTo(map);
 
-                    marker.bindPopup(
-                        `<b>Grievance:</b> ${item.grievance_id}<br>` +
-                        `<b>Category:</b> ${item.category}<br>` +
-                        `<b>Cluster:</b> ${
-                            item.cluster_id === -1
-                                ? "Unclustered"
-                                : item.cluster_id
-                        }`
-                    );
+        // ========================================
+        // CREATE NUMBERED CLUSTER MARKERS
+        // ========================================
 
-                    bounds.push([item.latitude, item.longitude]);
-                });
+        const sortedClusters = Array.from(clusterGroups.entries())
+            .sort((a, b) => a[0] - b[0]);
 
-                if (bounds.length > 0) {
-                    map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
-                }
-            })
-            .catch(error => {
-                document.getElementById("summary").textContent =
-                    "Unable to load GPS grievances. Please check the server.";
-                console.error(error);
+        sortedClusters.forEach(([clusterId, items], index) => {
+
+            const clusterNumber = index + 1;
+
+            // Calculate cluster centre.
+
+            const latitude =
+                items.reduce((sum, item) => sum + item.latitude, 0)
+                / items.length;
+
+            const longitude =
+                items.reduce((sum, item) => sum + item.longitude, 0)
+                / items.length;
+
+
+            // Numbered marker represents grievance count.
+
+            const clusterIcon = L.divIcon({
+
+                className: "",
+
+                html: `
+                    <div style="
+                        width: 44px;
+                        height: 44px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        border-radius: 50%;
+                        background: #245ca6;
+                        border: 3px solid white;
+                        color: white;
+                        font-size: 15px;
+                        font-weight: 800;
+                        box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+                    ">
+                        ${items.length}
+                    </div>
+                `,
+
+                iconSize: [44, 44],
+                iconAnchor: [22, 22]
             });
+
+
+            const marker = L.marker(
+                [latitude, longitude],
+                { icon: clusterIcon }
+            ).addTo(map);
+
+
+            marker.bindTooltip(
+                `Cluster ${clusterNumber}: ${items.length} grievances`
+            );
+
+
+            marker.on("click", function () {
+
+                showCluster(
+                    clusterId,
+                    items,
+                    clusterNumber
+                );
+
+            });
+
+        });
+
+
+        // ========================================
+        // CREATE INDIVIDUAL UNCLUSTERED MARKERS
+        // ========================================
+
+        unclusteredGrievances.forEach(item => {
+
+            const marker = L.marker([
+                item.latitude,
+                item.longitude
+            ]).addTo(map);
+
+
+            marker.bindTooltip(
+                `Unclustered: ${item.grievance_id}`
+            );
+
+
+            marker.on("click", function () {
+                currentClusterItems = null;
+                currentClusterId = null;
+                currentClusterNumber = null;
+                showGrievance(item, false);
+            });
+
+        });
+
+
+        // ========================================
+        // FIT MAP TO GRIEVANCE LOCATIONS
+        // ========================================
+
+        if (bounds.length > 0) {
+
+            map.fitBounds(
+                bounds,
+                {
+                    padding: [30, 30],
+                    maxZoom: 15
+                }
+            );
+
+        }
+
+    })
+
+
+    // ========================================
+    // HANDLE API ERRORS
+    // ========================================
+
+    .catch(error => {
+
+        const summary = document.getElementById("summary");
+
+        summary.replaceChildren();
+
+        const errorMessage = document.createElement("div");
+
+        errorMessage.className = "gps-error";
+
+        errorMessage.textContent =
+            "Unable to load GPS grievances. Please check the server and try again.";
+
+        summary.appendChild(errorMessage);
+
+        console.error(error);
+
+    });
+
+
+// ========================================
+// CORRECT MAP SIZING
+// ========================================
+
+window.addEventListener("load", () => {
+
+    setTimeout(() => {
+        map.invalidateSize();
+    }, 150);
+
+});
+
+
     </script>
+
 </body>
 </html>

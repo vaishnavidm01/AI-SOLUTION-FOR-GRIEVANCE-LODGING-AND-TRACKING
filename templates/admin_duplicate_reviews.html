@@ -1,0 +1,1184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Duplicate Reviews | JanSeva AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        /* ================= BASE ================= */
+
+        body {
+            margin: 0;
+            background: #f3f6fb;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        .review-container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 24px 40px;
+        }
+
+        /* ================= PAGE HEADER ================= */
+
+        .review-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .review-heading h2 {
+            font-size: 27px;
+            color: #172554;
+            margin: 0 0 8px;
+        }
+
+        .review-heading p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .heading-label {
+            display: inline-block;
+            color: #1d4ed8;
+            background: #dbeafe;
+            padding: 6px 11px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ================= SCAN BUTTON ================= */
+
+        .scan-form {
+            margin-bottom: 25px;
+        }
+
+        .scan-btn {
+            background: #1e40af;
+            color: white;
+            padding: 12px 19px;
+            border: none;
+            border-radius: 7px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .scan-btn:hover {
+            background: #1e3a8a;
+        }
+
+        /* ================= STATUS FILTERS ================= */
+
+        .filter-panel {
+            background: white;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .filter-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 14px;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-section a {
+            padding: 10px 16px;
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #475569;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .filter-section a:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+
+        .filter-section a.active {
+            background: #1e40af;
+            border-color: #1e40af;
+            color: white;
+        }
+
+        /* ================= SECTION HEADING ================= */
+
+        .results-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 28px 0 18px;
+        }
+
+        .results-heading h3 {
+            color: #172554;
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .results-subtitle {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        /* ================= MAIN GRIEVANCE CARD ================= */
+
+        .group-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .group-header {
+            padding: 21px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .group-header h3 {
+            color: #1e3a8a;
+            margin: 0 0 7px;
+            font-size: 17px;
+        }
+
+        .group-header p {
+            color: #64748b;
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .match-count {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #dbeafe;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .group-content {
+            padding: 23px;
+        }
+
+        /* ================= NEW GRIEVANCE ================= */
+
+        .new-grievance {
+            background: #f8fafc;
+            border: 1px solid #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .new-grievance h4 {
+            color: #1e40af;
+            font-size: 15px;
+            margin: 0 0 15px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .detail-item {
+            min-width: 0;
+        }
+
+        .detail-label {
+            display: block;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 0.4px;
+        }
+
+        .detail-value {
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* ================= MATCH SECTIONS ================= */
+
+        .matches-heading {
+            color: #334155;
+            font-size: 15px;
+            margin: 0 0 14px;
+        }
+
+        .match-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .match-item summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #fafcff;
+        }
+
+        .match-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .match-item summary:hover {
+            background: #f1f5f9;
+        }
+
+        .match-summary-title {
+            color: #1e40af;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .match-summary-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .similarity-pill {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .expand-label {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .match-body {
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* ================= COMPARISON ================= */
+
+        .comparison {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .grievance-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 8px;
+            min-width: 0;
+        }
+
+        .grievance-box h4 {
+            color: #1e3a8a;
+            font-size: 14px;
+            margin: 0 0 13px;
+        }
+
+        .grievance-box p {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            margin: 8px 0;
+        }
+
+        /* ================= AI METRICS ================= */
+
+        .metrics {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .metrics h4 {
+            color: #334155;
+            font-size: 14px;
+            margin: 0 0 15px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 13px;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+        }
+
+        .metric-card span {
+            display: block;
+            color: #64748b;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .metric-card strong {
+            font-size: 19px;
+            color: #1e40af;
+        }
+
+        .distance-info {
+            color: #475569;
+            font-size: 13px;
+            margin: 15px 0 0;
+        }
+
+        /* ================= STATUS LABELS ================= */
+
+        .review-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #64748b;
+            margin: 16px 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-confirmed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* ================= ACTION BUTTONS ================= */
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .actions button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .confirm-btn {
+            background: #15803d;
+        }
+
+        .confirm-btn:hover {
+            background: #166534;
+        }
+
+        .reject-btn {
+            background: #dc2626;
+        }
+
+        .reject-btn:hover {
+            background: #b91c1c;
+        }
+
+        /* ================= EMPTY STATE ================= */
+
+        .empty-message {
+            text-align: center;
+            padding: 55px 20px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .empty-message h3 {
+            color: #1e3a8a;
+            margin-bottom: 10px;
+        }
+
+        .empty-message p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+/* ================= REVIEW PROGRESS ================= */
+
+.review-progress-section {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.review-progress-section h2 {
+    color: #172554;
+    font-size: 19px;
+    margin: 0 0 18px;
+}
+
+.review-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.review-stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 17px;
+}
+
+.review-stat-card h3 {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0 0 10px;
+}
+
+.review-stat-card p {
+    color: #1e40af;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.review-progress-info {
+    margin-top: 24px;
+}
+
+.review-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    color: #334155;
+    font-size: 13px;
+}
+
+.review-progress-label strong {
+    color: #1e40af;
+    font-size: 15px;
+}
+
+.review-progress-bar {
+    width: 100%;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.review-progress-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.review-progress-info p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 9px 0 0;
+}
+
+
+        @media (max-width: 750px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            .review-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .review-container {
+                padding: 0 14px 30px;
+            }
+
+            .group-content {
+                padding: 16px;
+            }
+
+            .group-header {
+                padding: 17px;
+            }
+        }
+.admin-brand-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.admin-brand-subtitle {
+    color: #77849a;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+    </style>
+</head>
+
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+
+<header class="admin-navbar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-brand">
+
+    <div class="brand-mark">JS</div>
+
+    <div class="admin-brand-content">
+
+        <div class="brand-text">
+            <strong>JanSeva</strong>
+            <span>AI</span>
+        </div>
+
+        <small class="admin-brand-subtitle">
+            Government Grievance Portal
+        </small>
+
+    </div>
+
+</a>
+
+    <nav class="admin-nav">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="admin-nav-link">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_dashboard') }}#grievances"
+           class="admin-nav-link">
+            All Grievances
+        </a>
+
+        <a href="{{ url_for('gps_map') }}"
+           class="admin-nav-link">
+            GPS Map
+        </a>
+
+        <a href="{{ url_for('admin_search') }}"
+           class="admin-nav-link">
+            Search Grievance
+        </a>
+
+        <a href="{{ url_for('admin_duplicate_reviews') }}"
+           class="admin-nav-link active">
+            Duplicate Reviews
+        </a>
+
+        <a href="{{ url_for('logout') }}"
+           class="admin-logout">
+            Logout
+        </a>
+
+    </nav>
+
+</header>
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main class="review-container">
+
+    <div class="review-heading">
+
+        <div>
+            <span class="heading-label">AI-Powered Monitoring</span>
+
+            <h2>Duplicate Grievance Reviews</h2>
+
+            <p>
+                Identify and review potentially repeated citizen grievances
+                using AI-based similarity detection.
+            </p>
+        </div>
+
+
+    </div>
+
+<!-- Duplicate Review Progress Statistics -->
+
+<section class="review-progress-section">
+
+    <h2>Review Progress</h2>
+
+    <div class="review-stats-grid">
+
+        <div class="review-stat-card">
+            <h3>Total Matches</h3>
+            <p>{{ review_stats.total }}</p>
+        </div>
+
+        <div class="review-stat-card">
+            <h3>Pending</h3>
+            <p>{{ review_stats.pending }}</p>
+        </div>
+
+        <div class="review-stat-card">
+            <h3>Confirmed Duplicates</h3>
+            <p>{{ review_stats.confirmed }}</p>
+        </div>
+
+        <div class="review-stat-card">
+            <h3>Not Duplicate</h3>
+            <p>{{ review_stats.not_duplicate }}</p>
+        </div>
+
+    </div>
+
+    <div class="review-progress-info">
+
+        <div class="review-progress-label">
+            <span>Review Completion</span>
+
+            <strong>
+                {{ review_stats.completion_percentage }}%
+            </strong>
+        </div>
+
+        <div class="review-progress-bar">
+
+            <div class="review-progress-fill"
+                 style="width: {{ review_stats.completion_percentage }}%;">
+            </div>
+
+        </div>
+
+        <p>
+            {{ review_stats.reviewed }} out of
+            {{ review_stats.total }} matches reviewed
+        </p>
+
+    </div>
+
+</section>
+
+    <!-- Historical Scan -->
+
+    <form method="POST"
+          action="{{ url_for('run_historical_duplicate_scan') }}"
+          class="scan-form"
+          onsubmit="return confirm('Run historical duplicate detection on all existing grievances?');">
+
+        <button type="submit" class="scan-btn">
+            Run Historical Duplicate Scan
+        </button>
+
+    </form>
+
+    <!-- Status Filters -->
+
+    <section class="filter-panel">
+
+        <div class="filter-title">
+            Filter Reviews by Status
+        </div>
+
+        <div class="filter-section">
+
+            <a href="{{ url_for('admin_duplicate_reviews', status='Pending') }}"
+               class="{% if selected_status == 'Pending' %}active{% endif %}">
+                Pending
+            </a>
+
+            <a href="{{ url_for('admin_duplicate_reviews', status='Confirmed Duplicate') }}"
+               class="{% if selected_status == 'Confirmed Duplicate' %}active{% endif %}">
+                Confirmed Duplicates
+            </a>
+
+            <a href="{{ url_for('admin_duplicate_reviews', status='Not Duplicate') }}"
+               class="{% if selected_status == 'Not Duplicate' %}active{% endif %}">
+                Not Duplicates
+            </a>
+
+        </div>
+
+    </section>
+
+    <div class="results-heading">
+
+        <h3>{{ selected_status }} Reviews</h3>
+
+        <span class="results-subtitle">
+            Results grouped by unresolved candidate grievance
+        </span>
+
+    </div>
+
+    {% if duplicate_reviews %}
+
+        {# Group all matches belonging to the same new grievance #}
+
+        {% set grouped_reviews = {} %}
+
+{% for review in duplicate_reviews %}
+    {% if review.grievance_id not in grouped_reviews %}
+        {% set _ = grouped_reviews.update({
+            review.grievance_id: []
+        }) %}
+    {% endif %}
+
+    {% set _ = grouped_reviews[review.grievance_id].append(review) %}
+{% endfor %}
+
+{% for grievance_id, matches in grouped_reviews.items() %}
+
+            {% set first = matches[0] %}
+
+            <section class="group-card">
+
+                <!-- Group Header -->
+
+                <div class="group-header">
+
+                    <div>
+                        <h3>{{ grievance_id }}</h3>
+
+                        <p>
+                            Unresolved grievance recommended by AI for duplicate verification
+                        </p>
+                    </div>
+
+                    <span class="match-count">
+                        {{ matches|length }}
+                        Potential Match{% if matches|length != 1 %}es{% endif %}
+                    </span>
+
+                </div>
+
+                <div class="group-content">
+
+                    <!-- New Grievance Details (shown once) -->
+
+                    <div class="new-grievance">
+
+                        <h4>Unresolved Candidate Grievance</h4>
+
+                        <div class="detail-grid">
+
+                            <div class="detail-item">
+
+    <span class="detail-label">
+        Location
+    </span>
+
+    <div class="detail-value">
+        {{ first.new_location }}
+    </div>
+
+</div>
+
+<!-- Current Status -->
+<div class="detail-item">
+
+    <span class="detail-label">
+        Current Status
+    </span>
+
+    <div class="detail-value">
+        {{ first.new_status }}
+    </div>
+
+</div>
+
+                            <div class="detail-item">
+
+                                <span class="detail-label">
+                                    Category
+                                </span>
+
+                                <div class="detail-value">
+                                    {{ first.new_category }}
+                                </div>
+
+                            </div>
+
+                            <div class="detail-item">
+
+                                <span class="detail-label">
+                                    Description
+                                </span>
+
+                                <div class="detail-value">
+                                    {{ first.new_description }}
+                                </div>
+
+                            </div>
+
+                            <div class="detail-item">
+
+                                <span class="detail-label">
+                                    Location
+                                </span>
+
+                                <div class="detail-value">
+                                    {{ first.new_location }}
+                                </div>
+                                <div class="detail-item">
+    <span class="detail-label">Current Status</span>
+    <span class="detail-value">{{ first.new_status }}</span>
+</div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Potential Matches -->
+
+                    <h4 class="matches-heading">
+                        Potential Existing Matches
+                    </h4>
+
+                    {% for review in matches %}
+
+                        <details class="match-item">
+
+                            <summary>
+
+                                <span class="match-summary-title">
+                                    {{ review.possible_duplicate_id }}
+                                </span>
+
+                                <span class="match-summary-info">
+
+                                    <span class="similarity-pill">
+                                        {{ "%.2f"|format(review.similarity) }}% Similarity
+                                    </span>
+
+                                    <span class="expand-label">
+                                        View comparison
+                                    </span>
+
+                                </span>
+
+                            </summary>
+
+                            <div class="match-body">
+
+                                <!-- Side-by-side comparison -->
+
+                                <div class="comparison">
+
+                                    <div class="grievance-box">
+
+                                        <h4>New Grievance</h4>
+
+                                        <p>
+                                            <strong>Category:</strong>
+                                            {{ review.new_category }}
+                                        </p>
+
+                                        <p>
+                                            <strong>Description:</strong>
+                                            {{ review.new_description }}
+                                        </p>
+
+                                        <p>
+                                            <strong>Location:</strong>
+                                            {{ review.new_location }}
+                                        </p>
+
+                                    </div>
+
+                                    <div class="grievance-box">
+
+                                        <h4>Resolved Original Grievance</h4>
+
+                                        <p>
+                                            <strong>Grievance ID:</strong>
+                                            {{ review.possible_duplicate_id }}
+                                        </p>
+
+                                        <p>
+                                            <strong>Category:</strong>
+                                            {{ review.existing_category }}
+                                        </p>
+
+                                        <p>
+                                            <strong>Description:</strong>
+                                            {{ review.existing_description }}
+                                        </p>
+
+                                        <p>
+                                            <strong>Location:</strong>
+                                            {{ review.existing_location }}
+                                        </p>
+
+                                        <p>
+                                            <strong>Current Status:</strong>
+                                            {{ review.existing_status }}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- AI Metrics -->
+
+                                <div class="metrics">
+
+                                    <h4>AI Duplicate Detection Results</h4>
+
+                                    <div class="metric-grid">
+
+                                        <div class="metric-card">
+
+                                            <span>Overall Similarity</span>
+
+                                            <strong>
+                                                {{ "%.2f"|format(review.similarity) }}%
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="metric-card">
+
+                                            <span>TF-IDF Cosine Similarity</span>
+
+                                            <strong>
+                                                {{ "%.2f"|format(review.cosine_similarity) }}%
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="metric-card">
+
+                                            <span>Sequence Similarity</span>
+
+                                            <strong>
+                                                {{ "%.2f"|format(review.sequence_similarity) }}%
+                                            </strong>
+
+                                        </div>
+
+                                    </div>
+
+                                    <p class="distance-info">
+
+                                        <strong>GPS Distance:</strong>
+
+                                        {% if review.distance is not none %}
+                                            {{ "%.2f"|format(review.distance) }} metres
+                                        {% else %}
+                                            Not available
+                                        {% endif %}
+
+                                    </p>
+
+                                </div>
+
+                                <!-- Review Information -->
+
+                                <div class="review-meta">
+
+                                    <span>
+                                        Detected On: {{ review.created_at }}
+                                    </span>
+
+                                    <span>
+
+                                        Review Status:
+
+                                        {% if review.review_status == "Pending" %}
+
+                                            <span class="status-badge status-pending">
+                                                Pending
+                                            </span>
+
+                                        {% elif review.review_status == "Confirmed Duplicate" %}
+
+                                            <span class="status-badge status-confirmed">
+                                                Confirmed Duplicate
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="status-badge status-rejected">
+                                                Not Duplicate
+                                            </span>
+
+                                        {% endif %}
+
+                                    </span>
+
+                                </div>
+
+                                <!-- Admin Actions -->
+
+                                {% if review.review_status == "Pending" %}
+
+                                    <div class="actions">
+
+                                        <form method="POST"
+                                              action="{{ url_for(
+                                                  'review_duplicate_grievance',
+                                                  review_id=review.id
+                                              ) }}">
+
+                                            <input type="hidden"
+                                                   name="review_status"
+                                                   value="Confirmed Duplicate">
+
+                                            <button type="submit"
+                                                    class="confirm-btn">
+                                                Confirm Duplicate
+                                            </button>
+
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for(
+                                                  'review_duplicate_grievance',
+                                                  review_id=review.id
+                                              ) }}">
+
+                                            <input type="hidden"
+                                                   name="review_status"
+                                                   value="Not Duplicate">
+
+                                            <button type="submit"
+                                                    class="reject-btn">
+                                                Mark as Not Duplicate
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </details>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+
+            <h3>No Reviews Found</h3>
+
+            <p>
+                There are currently no duplicate grievance records
+                with the selected review status.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

@@ -1,62 +1,712 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Citizen Dashboard | JanSeva AI</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .dashboard-overview {
+            max-width: 1180px;
+            margin: 32px auto;
+            padding: 0 22px 40px;
+        }
+
+        .dashboard-welcome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 30px;
+            border-radius: 18px;
+            background: linear-gradient(120deg, #123b67, #176b87);
+            color: #fff;
+        }
+
+        .dashboard-welcome h1 {
+            margin: 8px 0 10px;
+            font-size: clamp(25px, 4vw, 34px);
+        }
+
+        .dashboard-welcome p {
+            margin: 0;
+            line-height: 1.6;
+            max-width: 650px;
+            color: rgba(255,255,255,.88);
+        }
+
+        .dashboard-eyebrow {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #c9e8f4;
+        }
+
+        .dashboard-primary-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 20px;
+            border-radius: 9px;
+            background: #fff;
+            color: #12476b;
+            text-decoration: none;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .dashboard-primary-link:hover {
+            background: #eaf5fa;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin: 24px 0 34px;
+        }
+
+        .dashboard-stat {
+            padding: 22px;
+            border: 1px solid #e5edf3;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 5px 18px rgba(20, 50, 75, .05);
+        }
+
+        .dashboard-stat span {
+            display: block;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .dashboard-stat strong {
+            display: block;
+            margin-top: 8px;
+            color: #173c5b;
+            font-size: 32px;
+        }
+
+        .dashboard-stat.pending strong { color: #c17b17; }
+        .dashboard-stat.resolved strong { color: #16845b; }
+
+        .dashboard-section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .dashboard-section-heading h2 {
+            margin: 0 0 5px;
+            color: #183b59;
+            font-size: 23px;
+        }
+
+        .dashboard-section-heading p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .dashboard-text-link {
+            color: #176b87;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .dashboard-text-link:hover { text-decoration: underline; }
+
+        .dashboard-recent-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .dashboard-grievance {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 18px 20px;
+            border: 1px solid #e5edf3;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .dashboard-grievance h3 {
+            margin: 0 0 7px;
+            color: #183b59;
+            font-size: 16px;
+        }
+
+        .dashboard-grievance p {
+            margin: 4px 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .dashboard-grievance-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .dashboard-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #fff4df;
+            color: #9a6413;
+        }
+
+        .dashboard-status.resolved {
+            background: #e4f6ed;
+            color: #14734e;
+        }
+
+        .dashboard-status.progress {
+            background: #e8f1ff;
+            color: #245da8;
+        }
+
+        .dashboard-track-link {
+            color: #176b87;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .dashboard-empty {
+            padding: 28px;
+            border: 1px dashed #cbd8e2;
+            border-radius: 12px;
+            background: #f8fbfd;
+            text-align: center;
+        }
+
+/* ================= CITIZEN NOTIFICATIONS ================= */
+
+.dashboard-notifications {
+    margin-bottom: 34px;
+}
+
+.notification-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 23px;
+    height: 23px;
+    padding: 0 7px;
+    margin-left: 7px;
+    border-radius: 20px;
+    background: #dc3545;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.notification-list {
+    display: grid;
+    gap: 12px;
+}
+
+.notification-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 20px;
+    border: 1px solid #e5edf3;
+    border-radius: 12px;
+    background: white;
+}
+
+.notification-card.unread {
+    background: #f0f7ff;
+    border-left: 4px solid #176b87;
+}
+
+.notification-message {
+    margin: 0 0 8px;
+    color: #183b59;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.notification-time {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.notification-read-button {
+    padding: 8px 12px;
+    border: 1px solid #176b87;
+    border-radius: 7px;
+    background: white;
+    color: #176b87;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.notification-read-button:hover {
+    background: #176b87;
+    color: white;
+}
+
+.notification-read-label {
+    color: #16845b;
+    font-size: 12px;
+    font-weight: 700;
+}
+/* ================= CITIZEN FEEDBACK ================= */
+
+.feedback-section {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #dce8ef;
+    border-radius: 10px;
+    background: #f8fbfd;
+}
+
+.feedback-section h4 {
+    margin: 0 0 10px;
+    color: #183b59;
+}
+
+.feedback-stars {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.feedback-stars input {
+    display: none;
+}
+
+.feedback-stars label {
+    color: #cbd5e1;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.feedback-stars input:checked ~ label,
+.feedback-stars label:hover,
+.feedback-stars label:hover ~ label {
+    color: #f5a623;
+}
+
+.feedback-comment {
+    width: 100%;
+    min-height: 75px;
+    padding: 10px;
+    border: 1px solid #cbd8e2;
+    border-radius: 7px;
+    resize: vertical;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.feedback-submit {
+    margin-top: 10px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 7px;
+    background: #176b87;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.feedback-submit:hover {
+    background: #12476b;
+}
+
+.feedback-submitted {
+    margin-top: 12px;
+    color: #16845b;
+    font-size: 13px;
+    font-weight: 700;
+}
+@media (max-width: 700px) {
+    .notification-card {
+        flex-direction: column;
+    }
+}
+
+
+        .dashboard-empty h3 {
+            margin: 0 0 8px;
+            color: #183b59;
+        }
+
+        .dashboard-empty p {
+            margin: 0 0 16px;
+            color: #64748b;
+        }
+
+        .dashboard-footer {
+            padding: 20px;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard-welcome {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 24px;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .dashboard-stat {
+                padding: 17px 20px;
+            }
+
+            .dashboard-stat strong {
+                font-size: 27px;
+            }
+
+            .dashboard-section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .dashboard-grievance {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .dashboard-grievance-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
 </head>
 
-<body>
+<body class="citizen-dashboard-page">
 
-<header class="navbar">
-    <div class="logo">JanSeva AI</div>
+<header class="citizen-navbar">
+    <div class="citizen-nav-inner">
 
-    <nav>
-        <a href="{{ url_for('lodge') }}">Home</a>
-        <a href="{{ url_for('logout') }}">Logout</a>
-    </nav>
+        <a href="{{ url_for('home') }}" class="citizen-brand">
+            <div class="citizen-brand-mark">JS</div>
+            <div class="citizen-brand-text">
+                <strong>JanSeva <span>AI</span></strong>
+                <small>Smart Grievance Management</small>
+            </div>
+        </a>
+
+        <nav class="citizen-nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('citizen_dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('lodge') }}">Lodge Grievance</a>
+            <a href="{{ url_for('my_grievances') }}">My Grievances</a>
+            <a href="{{ url_for('track') }}">Track Grievance</a>
+        </nav>
+
+        <div class="citizen-account">
+            <div class="citizen-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+                </svg>
+            </div>
+
+            <div class="citizen-account-name">
+                <strong>{{ user.full_name }}</strong>
+                <span>Citizen Account</span>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="citizen-logout">Logout</a>
+        </div>
+
+    </div>
 </header>
 
-<main class="auth-section">
+<main class="dashboard-overview">
 
-    <section class="auth-card">
+    <section class="dashboard-welcome">
+        <div>
+            <span class="dashboard-eyebrow">CITIZEN DASHBOARD</span>
+            <h1>Welcome back, {{ user.full_name }}!</h1>
+            <p>
+                Keep track of the civic issues you have reported.
+                You can submit a new grievance or check the progress of an existing one.
+            </p>
+        </div>
 
-        <h1 class="auth-heading">
-            Welcome, {{ user.full_name }}!
-        </h1>
+        <a href="{{ url_for('lodge') }}" class="dashboard-primary-link">
+            + Lodge New Grievance
+        </a>
+    </section>
 
-        <p class="small-title">
-            Your Citizen Dashboard
+    <section class="dashboard-stats" aria-label="Grievance summary">
+
+        <article class="dashboard-stat">
+            <span>Total Grievances</span>
+            <strong>{{ total_grievances }}</strong>
+        </article>
+
+        <article class="dashboard-stat pending">
+            <span>Pending / In Progress</span>
+            <strong>{{ status_counts.get("Pending", 0) }}</strong>
+        </article>
+
+        <article class="dashboard-stat resolved">
+            <span>Resolved Grievances</span>
+            <strong>{{ status_counts.get("Resolved", 0) }}</strong>
+        </article>
+
+    </section>
+
+    <section class="dashboard-recent-section">
+
+    <!-- CITIZEN NOTIFICATIONS -->
+
+    <section class="dashboard-notifications">
+
+        <div class="dashboard-section-heading">
+            <div>
+                <h2>
+                    Notifications
+
+                    {% if unread_notification_count > 0 %}
+                        <span class="notification-count">
+                            {{ unread_notification_count }}
+                        </span>
+                    {% endif %}
+                </h2>
+
+                <p>Updates about your submitted grievances.</p>
+            </div>
+        </div>
+
+        {% if notifications %}
+
+            <div class="notification-list">
+
+                {% for notification in notifications %}
+
+                    <article class="notification-card
+                        {% if not notification.is_read %}unread{% endif %}">
+
+                        <div>
+                            <p class="notification-message">
+                                {{ notification.message }}
+                            </p>
+
+                            <span class="notification-time">
+                                {{ notification.created_at or "Recently" }}
+                            </span>
+                        </div>
+
+                        <div>
+
+                            {% if not notification.is_read %}
+
+                                <form method="POST"
+                                      action="{{ url_for('mark_notification_read_route', notification_id=notification.id) }}">
+
+                                    <button type="submit"
+                                            class="notification-read-button">
+                                        Mark as Read
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="notification-read-label">
+                                    Read
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="dashboard-empty">
+                <h3>No Notifications Yet</h3>
+                <p>Updates about your grievances will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+        <div class="dashboard-section-heading">
+            <div>
+                <h2>Recent Grievances</h2>
+                <p>Your three most recently submitted grievances.</p>
+            </div>
+
+            <a href="{{ url_for('my_grievances') }}" class="dashboard-text-link">
+                View All Grievances →
+            </a>
+        </div>
+
+        {% if latest_grievances %}
+
+            <div class="dashboard-recent-list">
+
+                {% for grievance in latest_grievances %}
+                    {% set current_status = (grievance.status or "Unknown")|lower %}
+
+                    <article class="dashboard-grievance">
+
+    <div style="width: 100%;">
+
+        <h3>{{ grievance.grievance_id }}</h3>
+
+        <p><strong>Category:</strong>
+            {{ grievance.category or "Not available" }}
         </p>
 
-        <div class="dashboard-actions">
+        <p><strong>Location:</strong>
+            {{ grievance.location or "Not provided" }}
+        </p>
 
-            <a href="{{ url_for('lodge') }}"
-               class="submit-grievance">
-                Lodge New Grievance
-            </a>
+        <p><strong>Submitted:</strong>
+            {{ grievance.created_at or "Not available" }}
+        </p>
 
-            <a href="{{ url_for('my_grievances') }}"
-               class="submit-grievance">
-                My Grievances
-            </a>
+        {% if current_status == 'resolved' %}
 
-            <a href="{{ url_for('home') }}#track"
-               class="submit-grievance">
-                Track Grievance
-            </a>
+            {% if grievance.grievance_id in feedback_grievance_ids %}
 
-        </div>
+                <div class="feedback-submitted">
+                    ✓ Feedback already submitted. Thank you!
+                </div>
+
+            {% else %}
+
+                <div class="feedback-section">
+
+                    <h4>Rate Your Grievance Resolution</h4>
+
+                    <form method="POST"
+                          action="{{ url_for('submit_feedback_route', grievance_id=grievance.grievance_id) }}">
+
+                        <div class="feedback-stars">
+
+                            {% for star in range(5, 0, -1) %}
+
+                                <input
+                                    type="radio"
+                                    id="star{{ star }}-{{ grievance.grievance_id }}"
+                                    name="rating"
+                                    value="{{ star }}"
+                                    required
+                                >
+
+                                <label
+                                    for="star{{ star }}-{{ grievance.grievance_id }}">
+                                    ★
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <textarea
+                            name="comment"
+                            class="feedback-comment"
+                            placeholder="Share your experience (optional)..."
+                            maxlength="1000"></textarea>
+
+                        <button type="submit" class="feedback-submit">
+                            Submit Feedback
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    <div class="dashboard-grievance-right">
+
+        <span class="dashboard-status
+            {% if current_status == 'resolved' %}resolved
+            {% elif current_status == 'in progress' %}progress
+            {% endif %}">
+            {{ grievance.status or "Unknown" }}
+        </span>
+
+        <form action="{{ url_for('track') }}" method="POST">
+
+            <input type="hidden"
+                   name="grievance_id"
+                   value="{{ grievance.grievance_id }}">
+
+            <button type="submit"
+                    class="dashboard-track-link"
+                    style="border:0;background:none;cursor:pointer;">
+                Track →
+            </button>
+
+        </form>
+
+    </div>
+
+</article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="dashboard-empty">
+                <h3>No Grievances Yet</h3>
+                <p>You have not submitted any grievances. Your submitted reports will appear here.</p>
+                <a href="{{ url_for('lodge') }}" class="dashboard-primary-link">
+                    Lodge Your First Grievance
+                </a>
+            </div>
+
+        {% endif %}
 
     </section>
 
 </main>
+
+<footer class="dashboard-footer">
+    <p>© 2026 JanSeva AI. AI-powered civic grievance management.</p>
+</footer>
 
 </body>
 </html>

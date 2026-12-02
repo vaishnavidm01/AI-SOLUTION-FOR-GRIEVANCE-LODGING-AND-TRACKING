@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Feedback & Ratings | JanSeva AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .feedback-dashboard {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 22px 40px;
+        }
+
+        .feedback-header {
+            margin-bottom: 25px;
+        }
+
+        .feedback-header h1 {
+            color: #183b59;
+            margin-bottom: 8px;
+        }
+
+        .feedback-header p {
+            color: #64748b;
+        }
+
+        .feedback-stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .feedback-stat {
+            padding: 23px;
+            border: 1px solid #e5edf3;
+            border-radius: 13px;
+            background: white;
+            box-shadow: 0 5px 18px rgba(20, 50, 75, .05);
+        }
+
+        .feedback-stat span {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feedback-stat strong {
+            display: block;
+            margin-top: 9px;
+            color: #173c5b;
+            font-size: 30px;
+        }
+
+        .feedback-table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #e5edf3;
+            border-radius: 12px;
+            background: white;
+        }
+
+        .feedback-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .feedback-table th,
+        .feedback-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e5edf3;
+            text-align: left;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        .feedback-table th {
+            background: #f0f6fa;
+            color: #183b59;
+            font-weight: 700;
+        }
+
+        .feedback-table td {
+            color: #475569;
+        }
+
+        .feedback-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .feedback-rating {
+            color: #f5a623;
+            font-size: 19px;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        .feedback-comment {
+            max-width: 300px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: #64748b;
+            background: white;
+            border: 1px dashed #cbd8e2;
+            border-radius: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .feedback-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+.admin-brand-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.admin-brand-subtitle {
+    color: #77849a;
+    font-size: 11px;
+    font-weight: 500;
+}
+    </style>
+</head>
+
+<body>
+
+<header class="admin-navbar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-brand">
+
+    <div class="brand-mark">JS</div>
+
+    <div class="admin-brand-content">
+
+        <div class="brand-text">
+            <strong>JanSeva</strong>
+            <span>AI</span>
+        </div>
+
+        <small class="admin-brand-subtitle">
+            Government Grievance Portal
+        </small>
+
+    </div>
+
+</a>
+
+    <nav class="admin-nav">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="admin-nav-link">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_dashboard') }}#grievances"
+           class="admin-nav-link">
+            All Grievances
+        </a>
+
+        <a href="{{ url_for('gps_map') }}"
+           class="admin-nav-link">
+            GPS Map
+        </a>
+
+        <a href="{{ url_for('admin_search') }}"
+           class="admin-nav-link">
+            Search Grievance
+        </a>
+
+        <a href="{{ url_for('admin_duplicate_reviews') }}"
+           class="admin-nav-link">
+            Duplicate Reviews
+        </a>
+
+        <a href="{{ url_for('admin_feedback') }}"
+           class="admin-nav-link active">
+            Feedback & Ratings
+        </a>
+
+        <a href="{{ url_for('logout') }}"
+           class="admin-logout">
+            Logout
+        </a>
+
+    </nav>
+
+</header>
+
+<main class="feedback-dashboard">
+
+    <section class="feedback-header">
+
+        <h1>Citizen Feedback & Ratings</h1>
+
+        <p>
+            Review citizen experiences and satisfaction
+            with resolved grievances.
+        </p>
+
+    </section>
+
+    <section class="feedback-stats">
+
+        <article class="feedback-stat">
+
+            <span>Total Feedback Submissions</span>
+
+            <strong>{{ total_feedback }}</strong>
+
+        </article>
+
+        <article class="feedback-stat">
+
+            <span>Average Citizen Rating</span>
+
+            <strong>
+                {{ average_rating }} / 5
+                <span class="feedback-rating">★</span>
+            </strong>
+
+        </article>
+
+    </section>
+
+    <section>
+
+        <div class="feedback-header">
+            <h2>Submitted Feedback</h2>
+        </div>
+
+        {% if feedback_list %}
+
+            <div class="feedback-table-wrapper">
+
+                <table class="feedback-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Grievance ID</th>
+                            <th>Citizen</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Submitted At</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for feedback in feedback_list %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ feedback.grievance_id }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ feedback.full_name }}
+                                    </strong>
+
+                                    <br>
+
+                                    {{ feedback.email }}
+                                </td>
+
+                                <td>
+                                    <span class="feedback-rating">
+                                        {% for star in range(1, 6) %}
+                                            {% if star <= feedback.rating %}
+                                                ★
+                                            {% else %}
+                                                ☆
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+
+                                    <br>
+
+                                    {{ feedback.rating }} / 5
+                                </td>
+
+                                <td class="feedback-comment">
+                                    {{ feedback.comment or "No comment provided" }}
+                                </td>
+
+                                <td>
+                                    {{ feedback.created_at or "Not available" }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="feedback-empty">
+
+                <h3>No Feedback Received Yet</h3>
+
+                <p>
+                    Citizen ratings and comments will appear here
+                    after they submit feedback for resolved grievances.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer class="dashboard-footer">
+    <p>© 2026 JanSeva AI. AI-powered civic grievance management.</p>
+</footer>
+
+</body>
+</html>

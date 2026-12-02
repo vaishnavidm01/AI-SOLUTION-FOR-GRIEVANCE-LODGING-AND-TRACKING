@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search Grievance | JanSeva AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="admin-page">
+
+<!-- ================= ADMIN NAVBAR ================= -->
+
+<header class="admin-navbar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-brand">
+
+    <div class="brand-mark">JS</div>
+
+    <div class="admin-brand-content">
+
+        <div class="brand-text">
+            <strong>JanSeva</strong>
+            <span>AI</span>
+        </div>
+
+        <small class="admin-brand-subtitle">
+            Government Grievance Portal
+        </small>
+
+    </div>
+
+</a>
+
+    <nav class="admin-nav">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="admin-nav-link">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_dashboard') }}#grievances"
+           class="admin-nav-link">
+            All Grievances
+        </a>
+
+        <a href="{{ url_for('gps_map') }}"
+           class="admin-nav-link">
+            GPS Map
+        </a>
+
+        <a href="{{ url_for('admin_search') }}"
+           class="admin-nav-link active">
+            Search Grievance
+        </a>
+
+        <a href="{{ url_for('logout') }}"
+           class="admin-logout">
+            Logout
+        </a>
+
+    </nav>
+
+</header>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main class="admin-main">
+
+    <section class="admin-welcome">
+
+        <div>
+            <span class="admin-eyebrow">ADMINISTRATION PORTAL</span>
+
+            <h1>Search Grievance</h1>
+
+            <p>
+                Retrieve and manage an individual citizen complaint
+                using its grievance ID.
+            </p>
+        </div>
+
+        <div class="admin-profile">
+
+            <div class="admin-profile-icon">A</div>
+
+            <div>
+                <strong>Administrator</strong>
+                <span>Government Admin</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= SEARCH FORM ================= -->
+
+    <section class="admin-search-panel">
+
+        <div class="admin-search-heading">
+
+
+
+            <div>
+                <h2>Find a Grievance</h2>
+
+                <p>
+                    Enter the grievance ID provided by the citizen.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form method="POST"
+              action="{{ url_for('admin_search') }}"
+              class="admin-search-form">
+
+            <div class="admin-search-field">
+
+                <label for="grievance_id">
+                    Grievance ID
+                </label>
+
+                <input type="text"
+                       id="grievance_id"
+                       name="grievance_id"
+                       placeholder="Example: GRV-BEC6C38F"
+                       value="{{ request.form.get('grievance_id', '') }}"
+                       required>
+
+            </div>
+
+            <button type="submit"
+                    class="admin-search-button">
+                Search Grievance
+            </button>
+
+        </form>
+
+
+        {% if error %}
+
+            <div class="admin-search-error">
+                {{ error }}
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================= SEARCH RESULT ================= -->
+
+    {% if grievance %}
+
+        <section class="admin-search-result">
+
+            <div class="admin-result-heading">
+
+                <div>
+                    <span class="admin-record-label">
+                        GRIEVANCE DETAILS
+                    </span>
+
+                    <h2>{{ grievance.grievance_id }}</h2>
+                </div>
+
+                <span class="admin-severity-badge
+                    {% if grievance.severity == 'Critical' %}severity-critical
+                    {% elif grievance.severity == 'High' %}severity-high
+                    {% elif grievance.severity == 'Medium' %}severity-medium
+                    {% else %}severity-low{% endif %}">
+                    {{ grievance.severity }}
+                </span>
+
+            </div>
+
+
+            <!-- GRIEVANCE INFORMATION -->
+
+            <div class="admin-search-details">
+
+                <div class="admin-search-detail">
+                    <span>AI-Predicted Category</span>
+                    <strong>{{ grievance.category }}</strong>
+                </div>
+
+                <div class="admin-search-detail">
+                    <span>Assigned Department</span>
+                    <strong>
+                        {{ grievance.department or "Unassigned" }}
+                    </strong>
+                </div>
+
+                <div class="admin-search-detail">
+                    <span>Location</span>
+                    <strong>
+                        {{ grievance.location or "Not provided" }}
+                    </strong>
+                </div>
+
+                <div class="admin-search-detail">
+                    <span>Current Status</span>
+                    <strong>{{ grievance.status }}</strong>
+                </div>
+
+                <div class="admin-search-detail">
+                    <span>Estimated Severity</span>
+                    <strong>{{ grievance.severity }}</strong>
+                </div>
+
+                <div class="admin-search-detail">
+                    <span>Submitted On</span>
+                    <strong>{{ grievance.created_at }}</strong>
+                </div>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+
+            <div class="admin-search-description">
+
+                <h3>Complaint Description</h3>
+
+                <p>{{ grievance.description }}</p>
+
+            </div>
+            <!-- VIEW UPLOADED IMAGE -->
+
+{% if grievance.image_filename %}
+
+    <div class="admin-image-action">
+
+        <a href="{{ url_for('view_grievance_image', grievance_id=grievance.grievance_id) }}"
+           target="_blank"
+           rel="noopener noreferrer">
+
+            View Uploaded Image ↗
+
+        </a>
+
+    </div>
+
+{% endif %}
+
+
+            <!-- STATUS UPDATE -->
+
+            <div class="admin-search-update">
+
+                <h3>Manage Grievance Status</h3>
+
+                <p>
+                    Update the complaint status after reviewing its progress.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('update_status', grievance_id=grievance.grievance_id) }}"
+                      class="admin-status-form">
+
+                    <div class="admin-status-field">
+
+                        <label for="search-status">
+                            Select New Status
+                        </label>
+
+                        <select name="status"
+                                id="search-status"
+                                required>
+
+                            {% for status_option in ["Pending", "Submitted", "In Progress", "Resolved"] %}
+
+                                <option value="{{ status_option }}"
+                                    {% if grievance.status == status_option %}selected{% endif %}>
+                                    {{ status_option }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit"
+                            class="admin-update-button">
+                        Update Status
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="admin-footer">
+
+    <strong>JanSeva AI</strong>
+
+    <p>
+        AI-powered public grievance lodging and tracking system.
+    </p>
+
+    <span>© 2026 JanSeva AI. All rights reserved.</span>
+
+</footer>
+
+</body>
+</html>

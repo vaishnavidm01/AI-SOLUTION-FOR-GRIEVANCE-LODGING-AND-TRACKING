@@ -14,95 +14,190 @@
 
 <body>
 
+<!-- HEADER -->
+
 <header class="navbar">
-    <div class="logo">JanSeva AI</div>
+
+    <a href="{{ url_for('home') }}" class="brand">
+
+    <div class="brand-mark">JS</div>
+
+    <div class="brand-text">
+        <strong>JanSeva</strong>
+        <span>AI</span>
+    </div>
+
+</a>
 
     <nav>
+        <a href="{{ url_for('home') }}">Home</a>
         <a href="{{ url_for('citizen_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('lodge') }}">Lodge Grievance</a>
+        <a href="{{ url_for('track') }}">Track Grievance</a>
         <a href="{{ url_for('logout') }}">Logout</a>
     </nav>
+
 </header>
 
-<main class="auth-section">
+
+<!-- MY GRIEVANCES -->
+
+<main class="auth-section my-grievances-page">
 
     <section class="auth-card">
 
         <h1 class="auth-heading">My Grievances</h1>
 
         <p class="small-title">
-            View the grievances submitted through your account.
+            View and track all grievances submitted through your account.
         </p>
+
 
         {% if grievances %}
 
-            {% for grievance in grievances %}
+            <div class="grievance-grid">
 
-                <div class="grievance-card">
+                {% for grievance in grievances %}
 
-                    <h3>{{ grievance.grievance_id }}</h3>
+                    <div class="grievance-card">
+
+                    <!-- GRIEVANCE ID -->
+
+                    <h3>
+                        {{ grievance.grievance_id }}
+                    </h3>
+
+
+                    <!-- AI CATEGORY -->
 
                     <p>
-                        <strong>Category:</strong>
+                        <strong>AI-Predicted Category:</strong>
                         {{ grievance.category }}
                     </p>
+
+
+                    <!-- DESCRIPTION -->
 
                     <p>
                         <strong>Description:</strong>
                         {{ grievance.description }}
                     </p>
 
+
+                    <!-- LOCATION -->
+
                     <p>
                         <strong>Location:</strong>
                         {{ grievance.location or "Not provided" }}
                     </p>
 
+
+                    <!-- SEVERITY -->
+
                     <p>
-                        <strong>Severity:</strong>
+                        <strong>AI-Estimated Severity:</strong>
                         {{ grievance.severity }}
                     </p>
 
+
+                    <!-- DEPARTMENT -->
+
                     <p>
-                        <strong>Department:</strong>
+                        <strong>Assigned Department:</strong>
                         {{ grievance.department }}
                     </p>
 
+
+                    <!-- STATUS -->
+
                     <p>
-                        <strong>Status:</strong>
+                        <strong>Current Status:</strong>
                         {{ grievance.status }}
                     </p>
+
+
+                    <!-- SUBMISSION DATE -->
 
                     <p>
                         <strong>Submitted:</strong>
                         {{ grievance.created_at }}
                     </p>
 
-                    <a href="{{ url_for('track') }}"
-                       class="submit-grievance">
-                        Track Grievance
-                    </a>
+
+                    <!-- TRACK BUTTON -->
+
+                    <form action="{{ url_for('track') }}"
+                          method="POST">
+
+                        <input type="hidden"
+                               name="grievance_id"
+                               value="{{ grievance.grievance_id }}">
+
+                        <button type="submit"
+                                class="submit-grievance">
+                            Track Grievance →
+                        </button>
+
+                    </form>
 
                 </div>
 
-                <hr>
-
             {% endfor %}
+        </div>
+
 
         {% else %}
 
-            <p>
-                You haven't submitted any grievances yet.
-            </p>
+            <!-- EMPTY STATE -->
 
-            <a href="{{ url_for('home') }}"
-               class="submit-grievance">
-                Lodge Your First Grievance
-            </a>
+            <div class="grievance-card">
+
+                <h3>No Grievances Yet</h3>
+
+                <p>
+                    You haven't submitted any grievances.
+                    Once you report a civic issue, it will appear here.
+                </p>
+
+                <a href="{{ url_for('lodge') }}"
+                   class="submit-grievance">
+                    Lodge Your First Grievance →
+                </a>
+
+            </div>
 
         {% endif %}
+
+
+        <!-- PAGE NAVIGATION -->
+
+        <div class="track-navigation">
+
+            <a href="{{ url_for('citizen_dashboard') }}">
+                Back to Dashboard
+            </a>
+
+            <a href="{{ url_for('lodge') }}">
+                Lodge Another Grievance
+            </a>
+
+        </div>
 
     </section>
 
 </main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <p>
+        © 2026 JanSeva AI.
+        AI-powered civic grievance management.
+    </p>
+
+</footer>
 
 </body>
 </html>
